@@ -68,14 +68,17 @@ function FloatingCell({ cell, w, h, color }: { cell: Cell; w: number; h: number;
 export function AnimatedBackground({
   cells = DEFAULT_CELLS,
   height: fixedHeight,
+  width: fixedWidth,
   color = colors.cell,
 }: {
   cells?: Cell[];
   height?: number;
+  width?: number;
   /** สีของวงกลมเซลล์ (ค่าเริ่มต้น = สีหน้า Splash/Auth) */
   color?: string;
 }) {
-  const { width, height: windowHeight } = useWindowDimensions();
+  const { width: windowWidth, height: windowHeight } = useWindowDimensions();
+  const width = fixedWidth ?? windowWidth;
   const height = fixedHeight ?? windowHeight;
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
