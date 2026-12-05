@@ -143,7 +143,7 @@ export function FamilyRows({
 }) {
   return (
     <>
-      <Pressable style={[box(45, 699, 334, 55), styles.row]} onPress={onChat} accessibilityRole="button" accessibilityLabel="Chat for family" />
+      <Pressable style={[box(45, 699, 334, 55), styles.row, styles.chatRow]} onPress={onChat} accessibilityRole="button" accessibilityLabel="Chat for family" />
       <View pointerEvents="none" style={StyleSheet.absoluteFill}>
         <Image source={icons.chat} style={box(66, 705, 42, 39)} />
         <Text style={[box(115, 714, 132, 16), styles.rowTitle]} numberOfLines={1} adjustsFontSizeToFit>CHAT FOR FAMILY</Text>
@@ -173,17 +173,17 @@ export function FamilyRows({
 const outline = '0px 0px 2px #000, 0px 0px 2px #000';
 
 const styles = StyleSheet.create({
-  stepCard: { borderRadius: 9, backgroundColor: 'rgba(200,215,205,0.2)', borderWidth: 1, borderColor: 'rgba(220,235,225,0.35)', boxShadow: '0px 5px 8px rgba(0,0,0,0.3)' },
-  stepTag: { borderRadius: 3, backgroundColor: '#FF7A00', alignItems: 'center', justifyContent: 'center' },
+  stepCard: { borderRadius: 9, backgroundColor: 'rgba(143,150,145,0.4)', borderWidth: 1, borderColor: 'rgba(220,235,225,0.35)', boxShadow: '0px 5px 8px rgba(0,0,0,0.3)' },
+  stepTag: { borderRadius: 3, backgroundColor: '#FF7700', alignItems: 'center', justifyContent: 'center' },
   stepTagText: { fontSize: 8, lineHeight: 10, fontWeight: '800', color: '#fff' },
   ringOuter: { borderRadius: 53, borderWidth: 9, borderColor: 'rgba(150,170,158,0.55)', alignItems: 'center', justifyContent: 'center' },
   ringInner: { width: 90, height: 90, borderRadius: 45, borderWidth: 1, borderColor: 'rgba(15,25,18,0.6)', alignItems: 'center', justifyContent: 'center' },
   stepValue: { fontSize: 31, fontWeight: '800', color: '#fff' },
   stepBase: { borderRadius: 2, backgroundColor: '#D9D9D9', boxShadow: '0px 3px 4px rgba(0,0,0,0.4)' },
-  stat: { borderRadius: 6, backgroundColor: '#BCC4BF', borderWidth: 1, borderColor: '#101512', boxShadow: '0px 4px 5px rgba(0,0,0,0.3)' },
+  stat: { borderRadius: 6, backgroundColor: '#BDC5BF', borderWidth: 1, borderColor: '#101512', boxShadow: '0px 4px 5px rgba(0,0,0,0.3)' },
   statText: { fontSize: 15.5, lineHeight: 20, fontWeight: '900', color: '#000' },
 
-  medi: { borderRadius: 18, backgroundColor: 'rgba(190,205,197,0.27)', boxShadow: '0px 4px 10px rgba(0,0,0,0.25)' },
+  medi: { borderRadius: 18, backgroundColor: 'rgba(172,181,177,0.5)', boxShadow: '0px 4px 10px rgba(0,0,0,0.25)' },
   mediImage: { borderRadius: 4, overflow: 'hidden', backgroundColor: '#D9D9D9', borderWidth: 1, borderColor: 'rgba(40,40,40,0.5)', boxShadow: '0px 4px 4px rgba(0,0,0,0.3)' },
   mediName: { fontSize: 11.5, lineHeight: 15, fontWeight: '800', color: '#fff', textShadow: outline },
   mediLine: { borderRadius: 3, borderWidth: 1, borderColor: 'rgba(190,225,235,0.6)' },
@@ -191,7 +191,8 @@ const styles = StyleSheet.create({
   clockBar: { borderRadius: 3, backgroundColor: '#D9D9D9', borderWidth: 1, borderColor: '#222' },
   mediSub: { textAlign: 'center', fontSize: 10, lineHeight: 14, color: '#fff' },
 
-  row: { borderRadius: 28, backgroundColor: 'rgba(20,40,30,0.18)', borderWidth: 1, borderColor: 'rgba(180,215,200,0.45)', boxShadow: '0px 5px 10px rgba(0,0,0,0.3)' },
+  chatRow: { backgroundColor: 'rgba(73,109,103,0.6)' },
+  row: { borderRadius: 28, backgroundColor: 'rgba(70,93,81,0.6)', borderWidth: 1, borderColor: 'rgba(180,215,200,0.45)', boxShadow: '0px 5px 10px rgba(0,0,0,0.3)' },
   rowTitle: { fontSize: 13.5, lineHeight: 16, fontWeight: '800', color: '#fff', textShadow: outline },
   rowLine: { borderRadius: 3, backgroundColor: '#fff', borderWidth: 1, borderColor: '#222' },
   dot: { borderRadius: 15, backgroundColor: '#D9D9D9', borderWidth: 1, borderColor: '#111' },

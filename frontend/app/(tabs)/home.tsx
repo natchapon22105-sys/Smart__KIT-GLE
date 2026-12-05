@@ -136,10 +136,15 @@ export default function Home() {
 
   return (
     <View style={styles.root}>
+      {/* พื้นหลังเต็มจอทุกขนาด — สีวัดจากภาพดีไซน์ */}
+      <LinearGradient
+        colors={['#324D34', '#324D34', '#324A36', '#314638', '#2E3E37', '#32413E', '#2C3938', '#32403F']}
+        locations={[0.000, 0.019, 0.198, 0.382, 0.551, 0.725, 0.890, 1.000]}
+        style={StyleSheet.absoluteFill}
+      />
       <View style={{ width: FRAME.width * scale, height: FRAME.height * scale }}>
         <View style={[styles.frame, { transform: [{ scale }] }]}>
-          <LinearGradient colors={['#35533A', '#33443F']} style={StyleSheet.absoluteFill} />
-          <AnimatedBackground color="rgba(110, 165, 115, 0.17)" cells={CELLS} width={FRAME.width} height={FRAME.height} />
+          <AnimatedBackground color="rgba(80, 140, 105, 0.16)" cells={CELLS} width={FRAME.width} height={FRAME.height} />
           <View style={[box(23, 535, 15, 307), styles.sideBar]} />
 
           <ProfileHeader
@@ -190,7 +195,7 @@ const cell = (x: number, y: number, d: number, delay: number) => ({
 const CELLS = [cell(22, 22, 84, 0), cell(397, 202, 76, 700), cell(12, 322, 84, 400), cell(397, 497, 80, 900), cell(348, 541, 88, 200), cell(385, 825, 80, 600), cell(18, 865, 84, 300)];
 
 const styles = StyleSheet.create({
-  root: { flex: 1, alignItems: 'center', backgroundColor: '#33443F' },
-  frame: { width: FRAME.width, height: FRAME.height, transformOrigin: 'top left', overflow: 'hidden' },
-  sideBar: { borderRadius: 8, backgroundColor: 'rgba(35,95,95,0.55)', borderWidth: 1, borderColor: 'rgba(10,30,28,0.7)' },
+  root: { flex: 1, alignItems: 'center', backgroundColor: '#32403F', overflow: 'hidden' },
+  frame: { width: FRAME.width, height: FRAME.height, transformOrigin: 'top left' },
+  sideBar: { borderRadius: 8, backgroundColor: 'rgba(41,89,87,0.8)', borderWidth: 1, borderColor: 'rgba(10,30,28,0.7)' },
 });

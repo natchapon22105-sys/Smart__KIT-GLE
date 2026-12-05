@@ -107,7 +107,7 @@ export function BottomNav({ state, navigateToTab }: Props) {
 }
 
 const styles = StyleSheet.create({
-  homeBar: { width: 368, height: 43, borderRadius: 22, backgroundColor: 'rgba(170,178,174,0.6)', borderWidth: 1, borderColor: 'rgba(230,240,235,0.55)' },
+  homeBar: { width: 368, height: 43, borderRadius: 22, backgroundColor: 'rgba(145,151,152,0.65)', borderWidth: 1, borderColor: 'rgba(230,240,235,0.55)' },
   outer: { position: 'absolute', left: 0, right: 0, bottom: 0, alignItems: 'center', paddingHorizontal: 22 },
   bar: {
     width: '100%',

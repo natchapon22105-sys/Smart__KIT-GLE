@@ -64,9 +64,9 @@ export function WatchCard({
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: 6, borderWidth: 1, borderColor: 'rgba(10,15,12,0.75)', backgroundColor: 'rgba(205,212,209,0.4)', boxShadow: '0px 4px 8px rgba(0,0,0,0.3)' },
-  message: { textAlign: 'center', fontSize: 14, lineHeight: 18, fontWeight: '900', color: '#4B514F' },
+  card: { borderRadius: 6, borderWidth: 1, borderColor: 'rgba(10,15,12,0.75)', backgroundColor: 'rgba(191,192,191,0.6)', boxShadow: '0px 4px 8px rgba(0,0,0,0.3)' },
+  message: { textAlign: 'center', fontSize: 14, lineHeight: 18, fontWeight: '900', color: '#575E5B' },
   error: { textAlign: 'center', fontSize: 11, color: '#7A0D0D' },
-  btn: { borderRadius: 7, alignItems: 'center', justifyContent: 'center', backgroundColor: '#24561C', borderWidth: 1, borderColor: '#0C1F09' },
+  btn: { borderRadius: 7, alignItems: 'center', justifyContent: 'center', backgroundColor: '#255516', borderWidth: 1, borderColor: '#0C1F09' },
   btnText: { fontSize: 10, lineHeight: 11, fontWeight: '600', color: '#fff' },
 });

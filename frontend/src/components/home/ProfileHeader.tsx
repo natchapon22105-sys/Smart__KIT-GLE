@@ -57,12 +57,12 @@ export function ProfileHeader({
 }
 
 const styles = StyleSheet.create({
-  leftPanel: { backgroundColor: 'rgba(10,25,15,0.18)', borderTopWidth: 1, borderBottomWidth: 1, borderColor: 'rgba(160,200,180,0.35)' },
-  bar: { backgroundColor: 'rgba(10,30,20,0.35)', borderTopWidth: 1, borderColor: 'rgba(150,195,175,0.4)' },
+  leftPanel: { backgroundColor: 'rgba(44,65,61,0.5)', borderTopWidth: 1, borderBottomWidth: 1, borderColor: 'rgba(160,200,180,0.35)' },
+  bar: { backgroundColor: 'rgba(52,78,68,0.6)', borderTopWidth: 1, borderColor: 'rgba(150,195,175,0.4)' },
   avatarRing: { borderRadius: 49, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#111', alignItems: 'center', justifyContent: 'center', boxShadow: '0px 4px 10px rgba(0,0,0,0.4)' },
   avatar: { width: 74, height: 74, borderRadius: 37, backgroundColor: '#575757', overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
   username: { fontSize: 31, lineHeight: 38, fontWeight: '800', color: '#B4BCB6' },
   handle: { fontSize: 12, lineHeight: 16, color: '#8F9B93' },
-  addBtn: { borderTopLeftRadius: 23, borderBottomLeftRadius: 23, backgroundColor: 'rgba(15,35,25,0.28)', borderWidth: 1, borderRightWidth: 0, borderColor: 'rgba(160,200,180,0.45)', justifyContent: 'center' },
+  addBtn: { borderTopLeftRadius: 23, borderBottomLeftRadius: 23, backgroundColor: 'rgba(52,78,68,0.6)', borderWidth: 1, borderRightWidth: 0, borderColor: 'rgba(160,200,180,0.45)', justifyContent: 'center' },
   version: { textAlign: 'right', fontSize: 12, lineHeight: 16, color: '#8F9B93' },
 });
