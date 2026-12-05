@@ -1,12 +1,12 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useFocusEffect, useRouter } from 'expo-router';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AnimatedBackground } from '@/components/AnimatedBackground';
 import { ProfileHeader } from '@/components/home/ProfileHeader';
 import { WatchCard } from '@/components/home/WatchCard';
 import { ActivitySummary, FamilyRows, MedicineCard } from '@/components/home/FeatureGrid';
+import { box, FRAME, frameScale } from '@/components/home/design';
 import { useAuth } from '@/services/auth/AuthContext';
 import { useWatch } from '@/hooks/useWatch';
 import {
@@ -27,7 +27,8 @@ const VERSION_LABEL = '10.02.001';
 /** หน้าหลัก — ตามเฟรม Figma "KIT-GLE-main" */
 export default function Home() {
   const router = useRouter();
-  const insets = useSafeAreaInsets();
+  const { width, height } = useWindowDimensions();
+  const scale = frameScale(width, height);
   const { user } = useAuth();
   const watch = useWatch();
   const [medicationList, setMedicationList] = useState<Awaited<ReturnType<typeof medications.list>> | null>(null);
@@ -135,25 +136,19 @@ export default function Home() {
 
   return (
     <View style={styles.root}>
-      <LinearGradient colors={homeColors.bg} style={StyleSheet.absoluteFill} />
-      <AnimatedBackground color={homeColors.cell} />
+      <View style={{ width: FRAME.width * scale, height: FRAME.height * scale }}>
+        <View style={[styles.frame, { transform: [{ scale }] }]}>
+          <LinearGradient colors={['#35533A', '#33443F']} style={StyleSheet.absoluteFill} />
+          <AnimatedBackground color="rgba(110, 165, 115, 0.17)" cells={CELLS} width={FRAME.width} height={FRAME.height} />
+          <View style={[box(23, 535, 15, 307), styles.sideBar]} />
 
-      <ScrollView
-        contentContainerStyle={[styles.scroll, { paddingTop: insets.top + 12 }]}
-        showsVerticalScrollIndicator={false}
-      >
-        <View style={styles.column}>
           <ProfileHeader
             username={user?.username ?? 'UserName'}
             version={VERSION_LABEL}
             onAddFamily={() => router.push('/(tabs)/family')}
             avatarUri={avatarUri}
           />
-
-          <View style={styles.gap} />
           <ActivitySummary steps={watch.health?.steps ?? 0} onPress={() => router.push('/(tabs)/health')} />
-
-          <View style={styles.gap} />
           <MedicineCard
             nextDose={nextDose}
             doseStatus={doseStatus}
@@ -164,35 +159,38 @@ export default function Home() {
             onToggleDoseStatus={toggleDoseStatus}
             onPress={() => router.push('/(tabs)/medi-remind')}
           />
-
-          <View style={styles.gap} />
           <WatchCard
             connected={watch.connected}
             busy={watch.busy}
             state={watch.state}
             error={watch.error}
-            isMock={watch.isMock}
             onConnect={watch.connect}
             onDisconnect={watch.disconnect}
           />
-
-          <View style={styles.gap} />
           <FamilyRows
             onChat={() => router.push('/(tabs)/chat')}
             onFamily={() => router.push('/(tabs)/family')}
             familyIncoming={familyInfo?.incoming ?? 0}
-            familyConnected={familyInfo?.connected ?? null}
           />
         </View>
-      </ScrollView>
+      </View>
     </View>
   );
 }
 
+/** ตำแหน่งวงกลมพื้นหลังตามภาพดีไซน์ (ยังลอยเคลื่อนไหวเหมือนเดิม) */
+const cell = (x: number, y: number, d: number, delay: number) => ({
+  x: (x - FRAME.x) / FRAME.width,
+  y: (y - FRAME.y) / FRAME.height,
+  size: d / FRAME.width,
+  drift: 6,
+  duration: 6000,
+  delay,
+});
+const CELLS = [cell(22, 22, 84, 0), cell(397, 202, 76, 700), cell(12, 322, 84, 400), cell(397, 497, 80, 900), cell(348, 541, 88, 200), cell(385, 825, 80, 600), cell(18, 865, 84, 300)];
+
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#2A4636' },
-  // เผื่อพื้นที่ด้านล่างให้แถบเมนูลอย (สูงประมาณ 48 + ขอบ)
-  scroll: { paddingBottom: 110, paddingHorizontal: 22, alignItems: 'center' },
-  column: { width: '100%', maxWidth: 440 },
-  gap: { height: 18 },
+  root: { flex: 1, alignItems: 'center', backgroundColor: '#33443F' },
+  frame: { width: FRAME.width, height: FRAME.height, transformOrigin: 'top left', overflow: 'hidden' },
+  sideBar: { borderRadius: 8, backgroundColor: 'rgba(35,95,95,0.55)', borderWidth: 1, borderColor: 'rgba(10,30,28,0.7)' },
 });
