@@ -1,11 +1,10 @@
 import React from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { GlassPanel } from './GlassPanel';
 import { homeColors } from '@/theme/tokens';
 
 /**
- * การ์ดสถานะนาฬิกา: "Your watch is disconnected." + ปุ่ม CONNECT (ตาม Figma)
+ * การ์ดสถานะนาฬิกา: "YOUR WATCH IS DISCONNECTED" + ปุ่ม connect มุมขวาบน (ตามดีไซน์)
  * สถานะอื่น (กำลังค้นหา / เชื่อมต่อแล้ว / ผิดพลาด) ไม่มีใน Figma — ผมเพิ่มข้อความ/ปุ่มพื้นฐานเพื่อให้ใช้งานได้จริง
  * TODO(figma): ขอดีไซน์สถานะ connected / scanning จากเจ้าของ
  */
@@ -28,55 +27,67 @@ export function WatchCard({
 }) {
   const message = busy
     ? state === 'scanning'
-      ? 'Searching for your watch...'
-      : 'Connecting to your watch...'
+      ? 'SEARCHING FOR YOUR WATCH...'
+      : 'CONNECTING TO YOUR WATCH...'
     : connected
-      ? 'Your watch is connected.'
-      : 'Your watch is disconnected.';
+      ? 'YOUR WATCH IS CONNECTED'
+      : 'YOUR WATCH IS DISCONNECTED';
 
   return (
-    <GlassPanel radius={30} style={styles.card}>
-      <Ionicons name="bluetooth" size={56} color={connected ? homeColors.ok : 'rgba(255,255,255,0.55)'} />
-      <Text style={styles.message}>{message}</Text>
-
+    <View style={styles.card}>
       <Pressable
         onPress={connected ? onDisconnect : onConnect}
         disabled={busy}
         accessibilityRole="button"
         accessibilityLabel={connected ? 'Disconnect' : 'Connect'}
+        hitSlop={12}
         style={[styles.btn, busy && { opacity: 0.7 }]}
       >
         {busy ? (
-          <ActivityIndicator color="#111" />
+          <ActivityIndicator size="small" color="#fff" />
         ) : (
-          <>
-            <Ionicons name="bluetooth" size={16} color="#111" />
-            <Text style={styles.btnText}>{connected ? 'DISCONNECT' : 'CONNECT'}</Text>
-          </>
+          <Text style={styles.btnText}>{connected ? 'disconnect' : 'connect'}</Text>
         )}
       </Pressable>
 
+      <Ionicons name="bluetooth" size={50} color={connected ? homeColors.ok : '#5F6663'} />
+      <Text style={styles.message}>{message}</Text>
       {error ? <Text style={styles.error}>{error}</Text> : null}
       {isMock ? <Text style={styles.mock}>โหมดนาฬิกาจำลอง (ไม่ใช่ Bluetooth จริง)</Text> : null}
-    </GlassPanel>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { width: '100%', minHeight: 230, alignItems: 'center', justifyContent: 'center', paddingVertical: 22, paddingHorizontal: 16 },
-  message: { marginTop: 10, fontSize: 15, color: homeColors.textDim },
-  btn: {
-    marginTop: 16,
-    flexDirection: 'row',
+  card: {
+    width: '100%',
+    minHeight: 144,
     alignItems: 'center',
     justifyContent: 'center',
-    minWidth: 152,
-    height: 34,
-    paddingHorizontal: 18,
-    borderRadius: 17,
-    backgroundColor: homeColors.connect,
+    paddingTop: 30,
+    paddingBottom: 14,
+    paddingHorizontal: 16,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: 'rgba(0,0,0,0.55)',
+    backgroundColor: 'rgba(255,255,255,0.32)',
   },
-  btnText: { marginLeft: 6, fontSize: 14, fontWeight: '900', color: '#111' },
-  error: { marginTop: 12, textAlign: 'center', fontSize: 12, color: '#FFB4A8' },
-  mock: { marginTop: 10, fontSize: 10, color: homeColors.textDim },
+  btn: {
+    position: 'absolute',
+    top: 7,
+    right: 10,
+    minWidth: 72,
+    height: 18,
+    paddingHorizontal: 10,
+    borderRadius: 9,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#24561C',
+    borderWidth: 1,
+    borderColor: 'rgba(0,0,0,0.5)',
+  },
+  btnText: { fontSize: 10, fontWeight: '700', color: '#fff' },
+  message: { marginTop: 8, textAlign: 'center', fontSize: 14, fontWeight: '900', color: '#4E5552' },
+  error: { marginTop: 8, textAlign: 'center', fontSize: 12, color: '#8E1212' },
+  mock: { marginTop: 6, fontSize: 10, color: '#3C423F' },
 });

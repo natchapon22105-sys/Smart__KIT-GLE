@@ -6,19 +6,17 @@ import { homeColors } from '@/theme/tokens';
 
 /**
  * ส่วนหัวหน้าหลัก: รูปโปรไฟล์ + UserName / @UserName + ปุ่มเพิ่มคนในครอบครัว
- * + Status: Active/Inactive + Version
+ * + Version
  * TODO(figma): ไอคอนเป็น Ionicons ชั่วคราว — export ไอคอนจริงจาก Figma มาแทนได้
  * TODO(profile): รูปโปรไฟล์จริงยังไม่มีระบบอัปโหลด ตอนนี้เป็นรูปคนเทาเหมือนใน Figma
  */
 export function ProfileHeader({
   username,
-  active,
   version,
   onAddFamily,
   avatarUri,
 }: {
   username: string;
-  active: boolean;
   version: string;
   onAddFamily: () => void;
   /** รูปโปรไฟล์ (data URI) — ไม่มีก็แสดงรูปคนเทา */
@@ -57,13 +55,8 @@ export function ProfileHeader({
         </Pressable>
       </View>
 
-      <View style={styles.row2}>
-        <View style={styles.statusPill}>
-          <Text style={styles.statusText}>Status: {active ? 'Active' : 'Inactive'}</Text>
-          <View style={[styles.dot, { backgroundColor: active ? homeColors.ok : homeColors.danger }]} />
-        </View>
-        <Text style={styles.version}>Version: {version}</Text>
-      </View>
+      <Text style={styles.version}>Version: {version}</Text>
+      <View pointerEvents="none" style={styles.bottomLine} />
     </View>
   );
 }
@@ -93,17 +86,6 @@ const styles = StyleSheet.create({
   username: { fontSize: 30, fontWeight: '900', color: homeColors.username },
   handle: { marginTop: 2, marginLeft: 10, fontSize: 12, color: homeColors.textDim },
   addBtn: { width: 76, height: 44, alignItems: 'center', justifyContent: 'center' },
-  row2: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 10 },
-  statusPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: homeColors.statusPill,
-    borderRadius: 14,
-    paddingVertical: 3,
-    paddingLeft: 10,
-    paddingRight: 8,
-  },
-  statusText: { fontSize: 12, fontWeight: '900', color: '#1E1E1E' },
-  dot: { width: 14, height: 14, borderRadius: 7, marginLeft: 8 },
-  version: { fontSize: 12, color: homeColors.textDim },
+  version: { alignSelf: 'flex-end', marginTop: 2, fontSize: 12, color: homeColors.textDim },
+  bottomLine: { alignSelf: 'flex-end', width: '38%', height: 1, marginTop: 4, backgroundColor: 'rgba(255,255,255,0.28)' },
 });
