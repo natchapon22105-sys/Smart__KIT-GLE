@@ -51,10 +51,10 @@ export function WatchCard({
         style={[styles.card, { width: cardW * k, height: cardH * k }]}
       >
         <Ionicons name="bluetooth" size={56 * k} color={connected ? homeColors.ok : 'rgba(255,255,255,0.5)'} />
-        <Text style={[styles.message, { fontSize: 14 * k, marginTop: 8 * k }]}>{message}</Text>
-        {error ? <Text style={[styles.error, { fontSize: 12 * k }]}>{error}</Text> : null}
-        {isMock ? <Text style={[styles.mock, { fontSize: 10 * k }]}>โหมดนาฬิกาจำลอง (ไม่ใช่ Bluetooth จริง)</Text> : null}
-        <Text style={[styles.version, { fontSize: 11 * k, lineHeight: 15 * k, bottom: 22 * k }]}>
+        <Text allowFontScaling={false} style={[styles.message, { fontSize: 14 * k, marginTop: 8 * k }]}>{message}</Text>
+        {error ? <Text allowFontScaling={false} style={[styles.error, { fontSize: 12 * k }]}>{error}</Text> : null}
+        {isMock ? <Text allowFontScaling={false} style={[styles.mock, { fontSize: 10 * k }]}>โหมดนาฬิกาจำลอง (ไม่ใช่ Bluetooth จริง)</Text> : null}
+        <Text allowFontScaling={false} style={[styles.version, { fontSize: 11 * k, lineHeight: 15 * k, bottom: 22 * k }]}>
           Version: XXX -XXXX-XXX{'\n'}
           {version}
         </Text>
@@ -80,7 +80,7 @@ export function WatchCard({
         {busy ? (
           <ActivityIndicator color="#fff" />
         ) : (
-          <Text style={[styles.btnText, { fontSize: 12 * k }]}>{connected ? 'DISCONNECT' : 'CONNECT'}</Text>
+          <Text allowFontScaling={false} style={[styles.btnText, { fontSize: 12 * k }]}>{connected ? 'DISCONNECT' : 'CONNECT'}</Text>
         )}
       </Pressable>
     </View>

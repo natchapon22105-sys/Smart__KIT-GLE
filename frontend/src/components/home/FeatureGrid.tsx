@@ -91,9 +91,9 @@ function Tile({
           style={StyleSheet.absoluteFill}
         />
         <View style={{ position: 'absolute', left: u(il) - u(2), top: v(it) - v(2), width: u(iw), height: v(ih) }}>
-          <Image source={icon} resizeMode="contain" style={StyleSheet.absoluteFill} />
+          <Image source={icon} resizeMode="contain" style={{ width: u(iw), height: v(ih) }} />
         </View>
-        <Text
+        <Text allowFontScaling={false}
           numberOfLines={1}
           adjustsFontSizeToFit
           minimumFontScale={0.65}
@@ -112,7 +112,7 @@ function Tile({
           ]}
           accessibilityLabel={`${badge} คำขอใหม่`}
         >
-          <Text style={[styles.badgeText, { fontSize: 12 * verticalScale }]}>{badge > 9 ? '9+' : badge}</Text>
+          <Text allowFontScaling={false} style={[styles.badgeText, { fontSize: 12 * verticalScale }]}>{badge > 9 ? '9+' : badge}</Text>
         </View>
       ) : null}
     </Pressable>
@@ -261,7 +261,7 @@ export function FeatureGrid({
         borderInset={borderInset}
         onPress={onMedi}
       >
-        <Text style={[styles.clock, { left: u(8 - 2), top: v(63 - 2), width: u(TILE_W), height: v(44), lineHeight: v(44), fontSize: v(31) }]}>
+        <Text allowFontScaling={false} style={[styles.clock, { left: u(8 - 2), top: v(63 - 2), width: u(TILE_W), height: v(44), lineHeight: v(44), fontSize: v(31) }]}>
           {nextDose ? `${pad(nextDose.scheduledAt.getHours(), 2)} : ${pad(nextDose.scheduledAt.getMinutes(), 2)}` : '00 : 00'}
         </Text>
         <View style={[styles.detailBox, at([50, 111, 250, 53]), { borderRadius: Math.max(2, v(4)), borderWidth: Math.max(1, u(1.5)) }]}>
@@ -272,15 +272,15 @@ export function FeatureGrid({
             end={{ x: 1, y: 1 }}
             style={StyleSheet.absoluteFill}
           />
-          <Text style={[styles.detailText, { left: u(6), top: v(3), fontSize: v(12), lineHeight: v(16) }]} numberOfLines={1}>
+          <Text allowFontScaling={false} style={[styles.detailText, { left: u(6), top: v(3), fontSize: v(12), lineHeight: v(16) }]} numberOfLines={1}>
             Medication Details :
           </Text>
           {nextDose ? (
-            <Text style={[styles.detailSubText, { left: u(6), top: v(21), width: u(236), fontSize: v(10), lineHeight: v(14) }]} numberOfLines={2}>
+            <Text allowFontScaling={false} style={[styles.detailSubText, { left: u(6), top: v(21), width: u(236), fontSize: v(10), lineHeight: v(14) }]} numberOfLines={2}>
               {`${nextDose.medication.name} · ${doseSubtitle}`}
             </Text>
           ) : medicationError ? (
-            <Text style={[styles.detailSubText, { left: u(6), top: v(21), width: u(236), fontSize: v(10), lineHeight: v(14) }]} numberOfLines={1}>
+            <Text allowFontScaling={false} style={[styles.detailSubText, { left: u(6), top: v(21), width: u(236), fontSize: v(10), lineHeight: v(14) }]} numberOfLines={1}>
               {doseSubtitle}
             </Text>
           ) : null}
@@ -331,7 +331,7 @@ export function FeatureGrid({
         onPress={onHealth}
       >
         <View style={[styles.abs, at([17.4, 72.7, 18, 18]), { borderRadius: u(9), backgroundColor: C.steps }]} />
-        <Text style={[styles.label, { left: u(46.7 - 2), top: v(82 - 2 - 16), height: v(32), lineHeight: v(32), fontSize: v(23) }]}>Count steps</Text>
+        <Text allowFontScaling={false} style={[styles.label, { left: u(46.7 - 2), top: v(82 - 2 - 16), height: v(32), lineHeight: v(32), fontSize: v(23) }]}>Count steps</Text>
         <Bar
           box={[41.7, 96.7, 194, 18]}
           scale={scale}
@@ -339,12 +339,12 @@ export function FeatureGrid({
           colors={['#CD5916', '#CD5916', '#E37231', '#F88948', '#F98949']}
           locations={[0, 0.23, 0.49, 0.75, 1]}
         />
-        <Text style={[styles.value, { left: u(241 - 2), top: v(102.7 - 2 - 16), height: v(32), lineHeight: v(32), fontSize: v(22) }]}>
+        <Text allowFontScaling={false} style={[styles.value, { left: u(241 - 2), top: v(102.7 - 2 - 16), height: v(32), lineHeight: v(32), fontSize: v(22) }]}>
           {pad(Math.min(steps, 99999), 4)}
         </Text>
 
         <View style={[styles.abs, at([17.4, 136.7, 18, 18]), { borderRadius: u(9), backgroundColor: C.spo2 }]} />
-        <Text style={[styles.label, { left: u(44.3 - 2), top: v(142.7 - 2 - 16), height: v(32), lineHeight: v(32), fontSize: v(23) }]}>SpO2</Text>
+        <Text allowFontScaling={false} style={[styles.label, { left: u(44.3 - 2), top: v(142.7 - 2 - 16), height: v(32), lineHeight: v(32), fontSize: v(23) }]}>SpO2</Text>
         <Bar
           box={[41.7, 163.4, 192, 17.3]}
           scale={scale}
@@ -352,7 +352,7 @@ export function FeatureGrid({
           colors={['#0087FF', '#0088FF', '#0071C3', '#005374', '#004F6A']}
           locations={[0, 0.25, 0.44, 0.65, 1]}
         />
-        <Text style={[styles.value, { left: u(243.4 - 2), top: v(171.7 - 2 - 16), height: v(32), lineHeight: v(32), fontSize: v(22) }]}>
+        <Text allowFontScaling={false} style={[styles.value, { left: u(243.4 - 2), top: v(171.7 - 2 - 16), height: v(32), lineHeight: v(32), fontSize: v(22) }]}>
           {pad(Math.min(spo2, 100), 2)}%
         </Text>
       </Tile>
@@ -406,7 +406,7 @@ export function FeatureGrid({
           accessibilityLabel={familyConnected === null ? 'กำลังโหลดสมาชิกที่เชื่อมต่อ' : `เชื่อมต่อแล้ว ${familyConnected} คน`}
         >
           {familyConnected !== null && familyConnected > 0 ? (
-            <Text style={[styles.familyText, { fontSize: v(9) }]} numberOfLines={1}>
+            <Text allowFontScaling={false} style={[styles.familyText, { fontSize: v(9) }]} numberOfLines={1}>
               {familyConnected} connected
             </Text>
           ) : null}

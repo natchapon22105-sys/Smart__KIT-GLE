@@ -50,17 +50,17 @@ export function ProfileHeader({
         <View style={{ width: 74 * k, height: 74 * k, borderRadius: 37 * k, overflow: 'hidden' }}>
           <Image
             source={avatarUri ? { uri: avatarUri } : icons.avatar}
-            style={StyleSheet.absoluteFill}
+            style={{ width: 74 * k, height: 74 * k }}
             resizeMode="cover"
           />
         </View>
       </View>
 
-      <Text style={[at(142, 80, 190, 40), styles.username, { fontSize: 31 * k, lineHeight: 40 * k }]} numberOfLines={1} adjustsFontSizeToFit>
+      <Text allowFontScaling={false} style={[at(142, 80, 190, 40), styles.username, { fontSize: 31 * k, lineHeight: 40 * k }]} numberOfLines={1} adjustsFontSizeToFit>
         {username}
       </Text>
       <View pointerEvents="none" style={[at(141, 113, 171, 5), styles.underline]} />
-      <Text style={[at(153, 120, 180, 16), styles.handle, { fontSize: 12 * k, lineHeight: 16 * k }]} numberOfLines={1}>
+      <Text allowFontScaling={false} style={[at(153, 120, 180, 16), styles.handle, { fontSize: 12 * k, lineHeight: 16 * k }]} numberOfLines={1}>
         @{username}
       </Text>
 
@@ -75,7 +75,7 @@ export function ProfileHeader({
       </Pressable>
 
       <View style={[at(18, 187, 152, 24), styles.statusPill, { borderRadius: 12 * k }]}>
-        <Text style={[styles.statusText, { fontSize: 14 * k }]} numberOfLines={1}>
+        <Text allowFontScaling={false} style={[styles.statusText, { fontSize: 14 * k }]} numberOfLines={1}>
           Status: {active ? 'active' : 'inactive'}
         </Text>
         <View
@@ -91,7 +91,7 @@ export function ProfileHeader({
           }}
         />
       </View>
-      <Text style={[at(240, 181, 161, 16), styles.version, { fontSize: 12 * k, lineHeight: 16 * k }]} numberOfLines={1}>
+      <Text allowFontScaling={false} style={[at(240, 181, 161, 16), styles.version, { fontSize: 12 * k, lineHeight: 16 * k }]} numberOfLines={1}>
         Version: {version}
       </Text>
     </View>

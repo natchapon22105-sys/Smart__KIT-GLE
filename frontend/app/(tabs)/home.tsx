@@ -27,9 +27,12 @@ const VERSION_LABEL = '10.02.001';
 export default function Home() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   // ตามดีไซน์กว้าง 424: ทุกส่วนย่อ/ขยายตามความกว้างคอลัมน์ (สูงสุด 440)
-  const k = Math.min(width, 440) / 424;
+  // ย่อให้พอดีทั้งความกว้างและความสูงจอ (ดีไซน์สูงรวม ~774 หน่วย + แถบนำทาง) เพื่อไม่ให้การ์ดชนแถบล่าง
+  const kWidth = Math.min(width, 440) / 424;
+  const kHeight = (height - insets.top - 12 - (Math.max(insets.bottom, 12) + 44 + 24)) / 774;
+  const k = Math.max(0.6, Math.min(kWidth, kHeight));
   const { user } = useAuth();
   const watch = useWatch();
   const [medicationList, setMedicationList] = useState<Awaited<ReturnType<typeof medications.list>> | null>(null);
