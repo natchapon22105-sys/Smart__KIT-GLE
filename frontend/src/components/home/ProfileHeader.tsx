@@ -49,11 +49,11 @@ export function ProfileHeader({
       <View pointerEvents="none" style={[at(367, 132, 57, 8), styles.bar, { width: 57 * k + bleed, borderTopLeftRadius: 4 * k, borderBottomLeftRadius: 4 * k }]} />
       <View pointerEvents="none" style={[at(267, 197, 157, 5), styles.bar, { width: 157 * k + bleed, borderTopLeftRadius: 3 * k, borderBottomLeftRadius: 3 * k }]} />
 
-      <View style={[at(33, 66, 98, 98), styles.avatarRing, { borderRadius: 49 * k }]}>
-        <View style={{ width: 74 * k, height: 74 * k, borderRadius: 37 * k, overflow: 'hidden' }}>
+      <View style={[at(33, 66, 98, 98), styles.avatarRing, { borderRadius: 49 * k, overflow: 'hidden' }]}>
+        <View style={{ width: 98 * k, height: 98 * k, borderRadius: 49 * k, overflow: 'hidden' }}>
           <Image
             source={avatarUri ? { uri: avatarUri } : icons.avatar}
-            style={{ width: 74 * k, height: 74 * k }}
+            style={{ width: 98 * k, height: 98 * k }}
             resizeMode="cover"
           />
         </View>
@@ -105,9 +105,10 @@ const styles = StyleSheet.create({
   band: { backgroundColor: 'rgba(20,45,30,0.28)', borderTopWidth: 1, borderBottomWidth: 1, borderColor: 'rgba(160,200,180,0.3)' },
   bar: { backgroundColor: 'rgba(30,60,42,0.55)', borderTopWidth: 1, borderColor: 'rgba(150,195,175,0.35)' },
   avatarRing: {
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: '#111',
+    backgroundColor: 'rgba(180, 215, 190, 0.35)',
+    borderWidth: 2,
+    borderColor: '#03280c',
+    shadowColor: '#03280c',
     alignItems: 'center',
     justifyContent: 'center',
     boxShadow: '0px 4px 10px rgba(0,0,0,0.4)',

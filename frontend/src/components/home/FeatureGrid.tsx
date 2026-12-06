@@ -318,7 +318,7 @@ export function FeatureGrid({
       </Tile>
 
       <Tile
-        title="Health status"
+        title="Health ST"
         icon={tileIcons.health}
         iconBox={[52, 9.5, 44, 44]}
         titleLeft={103.4}
@@ -358,7 +358,7 @@ export function FeatureGrid({
       </Tile>
 
       <Tile
-        title="Chat for family"
+        title="Chat Family"
         icon={tileIcons.chat}
         iconBox={[38.3, 6, 53, 53]}
         titleLeft={97.3}

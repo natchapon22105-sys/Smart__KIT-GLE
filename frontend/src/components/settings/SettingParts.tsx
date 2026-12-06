@@ -18,7 +18,7 @@ export function Avatar({
   /** ถ้าใส่ จะกดเพื่อเปลี่ยนรูปได้ (มีปุ่มกล้องที่มุม) */
   onPress?: () => void;
 }) {
-  const inner = size * 0.76;
+  const inner = size;
   const ring = (
     <View style={[s.ring, { width: size, height: size, borderRadius: size / 2 }]}>
       <View style={[s.inner, { width: inner, height: inner, borderRadius: inner / 2 }]}>
@@ -81,9 +81,6 @@ export function AccordionRow({
 
 const s = StyleSheet.create({
   ring: {
-    backgroundColor: '#fff',
-    borderWidth: 1.5,
-    borderColor: '#000',
     alignItems: 'center',
     justifyContent: 'center',
     alignSelf: 'center',

@@ -34,7 +34,7 @@ export default function Health() {
   const labels = days.map((d) => DAY_NAMES[new Date(`${d.date}T12:00:00`).getDay()]!);
 
   return (
-    <MediScreen title="Health status" onBack={() => router.replace('/(tabs)/home')}>
+    <MediScreen title="Health Status" onBack={() => router.replace('/(tabs)/home')}>
       {error && (
         <Pressable onPress={load} style={{ alignItems: 'center', padding: 12 }}>
           <Text style={{ color: '#FFB4AB', textAlign: 'center' }}>{error}</Text>
@@ -46,7 +46,7 @@ export default function Health() {
         <BarChart values={days.map((d) => d.steps)} labels={labels} color={healthColors.steps.bar} height={160} />
       </ChartSection>
 
-      <ChartSection tag={healthColors.spo2.tag} title="OXYGEN IN BLOOD (Sp O2 %)">
+      <ChartSection tag={healthColors.spo2.tag} title="OXYGEN (Sp O2 %)">
         <LineChart values={(data?.hourly ?? []).map((h) => h.spo2)} color={healthColors.spo2.line} minSpan={4} />
       </ChartSection>
 
