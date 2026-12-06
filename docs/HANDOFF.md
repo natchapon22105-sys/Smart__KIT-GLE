@@ -98,7 +98,7 @@ kit-gle/
 4. Auth ส่วนที่ยังขาด: **Facebook/Google login** (ปุ่มมีแต่ยังแจ้ง "ยังไม่เปิดใช้งาน" — ต้องมี Facebook App / Google OAuth Client ID ก่อน), **ลืมรหัสผ่าน / ยืนยันอีเมล** (ไม่มีใน Figma → ถามเจ้าของก่อน), refresh token, เนื้อหา Privacy Policy จริง (ตอนนี้เป็นฉบับร่างใน `src/content/privacyPolicy.ts` ต้องให้ผู้รับผิดชอบ/กฎหมายตรวจ; แก้แล้วเปลี่ยน PRIVACY_VERSION ทั้งสองฝั่งให้ตรงกัน)
 5. ฟอนต์จริง (expo-font), โลโก้จริงแทน NudMedi, app icon/splash ของ native (ตอนนี้ icon = logo.png)
 6. เพิ่ม BLE characteristic ใน firmware สำหรับส่ง HR/SpO2/steps และรับตารางเตือนยา/ตั้งค่า — ปัจจุบันแอปรับ FALL notify แล้ว แต่ยังไม่ถอดรหัส IMU binary stream
-7. EAS `preview` เปิด cleartext HTTP สำหรับ backend ใน LAN เท่านั้น; production ต้องใช้ HTTPS. กำหนด URL ของ backend ที่ Android เข้าถึงได้ใน EAS environment (`EXPO_PUBLIC_API_URL`), ล็อกอิน/ผูกโปรเจกต์ Expo แล้วสร้าง APK ทดสอบด้วย `eas build --platform android --profile preview`
+7. EAS `preview` อนุญาต HTTP สำหรับ backend IP ใน LAN เท่านั้น; production ต้องใช้ HTTPS. กำหนด URL ของ backend ที่มือถือเข้าถึงได้ใน EAS environment (`EXPO_PUBLIC_API_URL`), ล็อกอิน/ผูกโปรเจกต์ Expo แล้วใช้ `eas build --platform android|ios --profile preview` (iOS internal IPA ต้องมี Apple Developer account และ UDID ที่ลงทะเบียน)
 8. เพิ่มเทสต์ (unit/e2e), CI และ EAS profile สำหรับ app bundle เมื่อต้องการปล่อยสโตร์
 
 ## 6. สิ่งที่ "ยังไม่ได้ตรวจสอบ" (สำคัญ)

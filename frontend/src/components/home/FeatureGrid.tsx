@@ -8,7 +8,7 @@ import { homeColors } from '@/theme/tokens';
 /**
  * พิกัดทั้งหมดวัดจากภาพดีไซน์ของแผง 4 ช่อง (หน่วยพิกเซลของภาพ):
  * แผงกว้าง 812 × สูง 640, ช่องละ 352 × 220 — ย่อ/ขยายด้วย scale เดียวกันทั้งแผง
- * ทุกขนาดจอใช้กริด 2×2 เดียวกัน (ตามดีไซน์) แค่ย่อ/ขยายตามความกว้างแผง
+ * ทุกขนาดจอคงรูปแบบ 2 คอลัมน์ × 2 แถว
  */
 const DESIGN_WIDTH = 812;
 const DESIGN_HEIGHT = 640;
@@ -44,6 +44,7 @@ function Tile({
   x,
   y,
   scale,
+  verticalScale,
   borderInset,
   onPress,
   badge,
@@ -54,11 +55,12 @@ function Tile({
   iconBox: Box;
   titleLeft: number;
   titleCenterY: number;
-  /** ตำแหน่งช่องในแผง หน่วยพิกเซลของภาพดีไซน์ */
+  /** ตำแหน่งช่องในแผง (จอกว้าง) หน่วยพิกเซลของภาพดีไซน์ */
   x: number;
   y: number;
   scale: number;
-  /** ความหนาขอบแผงที่ต้องหักออกจากพิกัด */
+  verticalScale: number;
+  /** ความหนาขอบแผงที่ต้องหักออกจากพิกัด (จอกว้าง) */
   borderInset: number;
   onPress: () => void;
   /** จุดแจ้งเตือนสีแดงมุมขวาบนของช่อง (0/undefined = ไม่แสดง) */
@@ -66,19 +68,19 @@ function Tile({
   children: React.ReactNode;
 }) {
   const u = (n: number) => n * scale;
+  const v = (n: number) => n * verticalScale;
   const place = { position: 'absolute', left: u(x) - borderInset, top: u(y) - borderInset } as const;
   const [il, it, iw, ih] = iconBox;
   return (
     <Pressable
-      style={[place, { width: u(TILE_W), height: u(TILE_H) }]}
+      style={[place, { width: u(TILE_W), height: v(TILE_H) }]}
       onPress={onPress}
-      accessibilityRole="button"
       accessibilityLabel={title}
     >
       <View
         style={[
           styles.tile,
-          { borderRadius: u(52), borderWidth: Math.max(1, u(2)), shadowRadius: u(14), shadowOffset: { width: 0, height: u(9) } },
+          { borderRadius: u(52), borderWidth: Math.max(1, u(2)), shadowRadius: u(14), shadowOffset: { width: 0, height: v(9) } },
         ]}
       >
         <LinearGradient
@@ -88,27 +90,29 @@ function Tile({
           end={{ x: 0.35, y: 1 }}
           style={StyleSheet.absoluteFill}
         />
-        <View style={{ position: 'absolute', left: u(il) - u(2), top: u(it) - u(2), width: u(iw), height: u(ih) }}>
+        <View style={{ position: 'absolute', left: u(il) - u(2), top: v(it) - v(2), width: u(iw), height: v(ih) }}>
           <Image source={icon} resizeMode="contain" style={StyleSheet.absoluteFill} />
         </View>
         <Text
           numberOfLines={1}
-          style={[styles.title, { left: u(titleLeft) - u(2), top: u(titleCenterY) - u(22), height: u(44), lineHeight: u(44), fontSize: u(31) }]}
+          adjustsFontSizeToFit
+          minimumFontScale={0.65}
+          style={[styles.title, { left: u(titleLeft) - u(2), top: v(titleCenterY) - v(18), width: u(TILE_W - titleLeft + 2), height: v(36), lineHeight: v(36), fontSize: v(title.length > 13 ? 27 : 31) }]}
         >
           {title}
         </Text>
-        <View style={[styles.divider, { left: u(28) - u(2), top: u(59.5) - u(2), width: u(296), height: Math.max(1, u(2)) }]} />
+        <View style={[styles.divider, { left: u(28) - u(2), top: v(59.5) - v(2), width: u(296), height: Math.max(1, v(2)) }]} />
         {children}
       </View>
       {badge ? (
         <View
           style={[
             styles.badge,
-            { top: -6 * scale, right: -6 * scale, minWidth: 22 * scale, height: 22 * scale, paddingHorizontal: 5 * scale, borderRadius: 11 * scale, borderWidth: 1.5 * scale },
+            { top: -6 * verticalScale, right: -6 * scale, minWidth: 22 * scale, height: 22 * verticalScale, paddingHorizontal: 5 * scale, borderRadius: 11 * Math.min(scale, verticalScale), borderWidth: Math.max(1, 1.5 * scale) },
           ]}
           accessibilityLabel={`${badge} คำขอใหม่`}
         >
-          <Text style={[styles.badgeText, { fontSize: 12 * scale }]}>{badge > 9 ? '9+' : badge}</Text>
+          <Text style={[styles.badgeText, { fontSize: 12 * verticalScale }]}>{badge > 9 ? '9+' : badge}</Text>
         </View>
       ) : null}
     </Pressable>
@@ -121,23 +125,26 @@ function Bar({
   locations,
   box,
   scale,
+  verticalScale,
 }: {
   colors: [string, string, ...string[]];
   locations: [number, number, ...number[]];
   box: Box;
   scale: number;
+  verticalScale: number;
 }) {
   const [l, t, w, h] = box;
   return (
-    <View style={[styles.abs, { left: l * scale - 2 * scale, top: t * scale - 2 * scale, width: w * scale, height: h * scale, borderRadius: (h * scale) / 2, overflow: 'hidden' }]}>
+    <View style={[styles.abs, { left: l * scale - 2 * scale, top: t * verticalScale - 2 * verticalScale, width: w * scale, height: h * verticalScale, borderRadius: (h * verticalScale) / 2, overflow: 'hidden' }]}>
       <LinearGradient colors={colors} locations={locations} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={StyleSheet.absoluteFill} />
     </View>
   );
 }
 
 /** วงกลมซ้อนกัน 3 วง (วงซ้ายสุดจางกว่า) — left เป็นพิกัดในช่อง */
-function Avatars({ lefts, top, size, scale }: { lefts: [number, number, number]; top: number; size: number; scale: number }) {
+function Avatars({ lefts, top, size, scale, verticalScale }: { lefts: [number, number, number]; top: number; size: number; scale: number; verticalScale: number }) {
   const fills = ['#B3C1BC', '#D2D8D6', C.pill];
+  const diameter = size * Math.min(scale, verticalScale);
   return (
     <>
       {lefts.map((left, i) => (
@@ -147,11 +154,11 @@ function Avatars({ lefts, top, size, scale }: { lefts: [number, number, number];
             styles.abs,
             {
               left: left * scale - 2 * scale,
-              top: top * scale - 2 * scale,
-              width: size * scale,
-              height: size * scale,
-              borderRadius: (size * scale) / 2,
-              borderWidth: Math.max(1, 2 * scale),
+              top: top * verticalScale - 2 * verticalScale,
+              width: diameter,
+              height: diameter,
+              borderRadius: diameter / 2,
+              borderWidth: Math.max(1, 2 * Math.min(scale, verticalScale)),
               backgroundColor: fills[i],
               borderColor: '#0B0B0B',
             },
@@ -220,9 +227,11 @@ export function FeatureGrid({
   const panelWidth = Math.min(Math.max(width ?? viewportWidth - 56, 0), DESIGN_WIDTH);
   const panelScale = panelWidth / DESIGN_WIDTH;
   const scale = panelScale;
+  const verticalScale = Math.max(scale, 0.42);
   const u = (n: number) => n * scale;
+  const v = (n: number) => n * verticalScale;
   // พิกัดลูกในช่องวัดจากขอบนอกช่อง แต่ลูกอยู่ในขอบ (border) จึงต้องหักขอบ 2 หน่วย
-  const at = (b: Box) => ({ left: u(b[0] - 2), top: u(b[1] - 2), width: u(b[2]), height: u(b[3]) });
+  const at = (b: Box) => ({ left: u(b[0] - 2), top: v(b[1] - 2), width: u(b[2]), height: v(b[3]) });
   const borderInset = u(2);
   const doseSubtitle = medicationError
     ? 'โหลดคิวไม่สำเร็จ'
@@ -248,13 +257,14 @@ export function FeatureGrid({
         x={36}
         y={66}
         scale={scale}
+        verticalScale={verticalScale}
         borderInset={borderInset}
         onPress={onMedi}
       >
-        <Text style={[styles.clock, { left: u(8 - 2), top: u(63 - 2), width: u(TILE_W), height: u(44), lineHeight: u(44), fontSize: u(31) }]}>
+        <Text style={[styles.clock, { left: u(8 - 2), top: v(63 - 2), width: u(TILE_W), height: v(44), lineHeight: v(44), fontSize: v(31) }]}>
           {nextDose ? `${pad(nextDose.scheduledAt.getHours(), 2)} : ${pad(nextDose.scheduledAt.getMinutes(), 2)}` : '00 : 00'}
         </Text>
-        <View style={[styles.detailBox, at([50, 105.7, 250, 53]), { borderRadius: Math.max(2, u(4)), borderWidth: Math.max(1, u(1.5)) }]}>
+        <View style={[styles.detailBox, at([50, 111, 250, 53]), { borderRadius: Math.max(2, v(4)), borderWidth: Math.max(1, u(1.5)) }]}>
           <LinearGradient
             pointerEvents="none"
             colors={['rgba(255,255,255,0.16)', 'rgba(255,255,255,0.27)']}
@@ -262,15 +272,15 @@ export function FeatureGrid({
             end={{ x: 1, y: 1 }}
             style={StyleSheet.absoluteFill}
           />
-          <Text style={[styles.detailText, { left: u(6), top: u(3), fontSize: u(12), lineHeight: u(16) }]} numberOfLines={1}>
+          <Text style={[styles.detailText, { left: u(6), top: v(3), fontSize: v(12), lineHeight: v(16) }]} numberOfLines={1}>
             Medication Details :
           </Text>
           {nextDose ? (
-            <Text style={[styles.detailSubText, { left: u(6), top: u(21), width: u(236), fontSize: u(10), lineHeight: u(14) }]} numberOfLines={2}>
+            <Text style={[styles.detailSubText, { left: u(6), top: v(21), width: u(236), fontSize: v(10), lineHeight: v(14) }]} numberOfLines={2}>
               {`${nextDose.medication.name} · ${doseSubtitle}`}
             </Text>
           ) : medicationError ? (
-            <Text style={[styles.detailSubText, { left: u(6), top: u(21), width: u(236), fontSize: u(10), lineHeight: u(14) }]} numberOfLines={1}>
+            <Text style={[styles.detailSubText, { left: u(6), top: v(21), width: u(236), fontSize: v(10), lineHeight: v(14) }]} numberOfLines={1}>
               {doseSubtitle}
             </Text>
           ) : null}
@@ -293,7 +303,7 @@ export function FeatureGrid({
           <View
             style={[
               styles.abs,
-              { left: u(4), top: u(9), width: u(211), height: u(11.7), borderRadius: u(6), borderWidth: Math.max(1, u(1.5)), borderColor: '#0B1F13', overflow: 'hidden' },
+              { left: u(4), top: v(9), width: u(211), height: v(11.7), borderRadius: v(6), borderWidth: Math.max(1, u(1.5)), borderColor: '#0B1F13', overflow: 'hidden' },
             ]}
           >
             <LinearGradient colors={mediColors} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={StyleSheet.absoluteFill} />
@@ -301,7 +311,7 @@ export function FeatureGrid({
           <View
             style={[
               styles.abs,
-              { left: u(225), top: u(4), width: u(23), height: u(19.5), borderRadius: u(11.5), borderWidth: Math.max(1, u(1.5)), borderColor: '#0B1F13', backgroundColor: mediDot },
+              { left: u(225), top: v(4), width: u(23), height: v(19.5), borderRadius: v(11.5), borderWidth: Math.max(1, u(1.5)), borderColor: '#0B1F13', backgroundColor: mediDot },
             ]}
           />
         </Pressable>
@@ -316,30 +326,33 @@ export function FeatureGrid({
         x={416}
         y={66}
         scale={scale}
+        verticalScale={verticalScale}
         borderInset={borderInset}
         onPress={onHealth}
       >
         <View style={[styles.abs, at([17.4, 72.7, 18, 18]), { borderRadius: u(9), backgroundColor: C.steps }]} />
-        <Text style={[styles.label, { left: u(46.7 - 2), top: u(82 - 2 - 16), height: u(32), lineHeight: u(32), fontSize: u(23) }]}>Count steps</Text>
+        <Text style={[styles.label, { left: u(46.7 - 2), top: v(82 - 2 - 16), height: v(32), lineHeight: v(32), fontSize: v(23) }]}>Count steps</Text>
         <Bar
           box={[41.7, 96.7, 194, 18]}
           scale={scale}
+          verticalScale={verticalScale}
           colors={['#CD5916', '#CD5916', '#E37231', '#F88948', '#F98949']}
           locations={[0, 0.23, 0.49, 0.75, 1]}
         />
-        <Text style={[styles.value, { left: u(241 - 2), top: u(102.7 - 2 - 16), height: u(32), lineHeight: u(32), fontSize: u(22) }]}>
+        <Text style={[styles.value, { left: u(241 - 2), top: v(102.7 - 2 - 16), height: v(32), lineHeight: v(32), fontSize: v(22) }]}>
           {pad(Math.min(steps, 99999), 4)}
         </Text>
 
         <View style={[styles.abs, at([17.4, 136.7, 18, 18]), { borderRadius: u(9), backgroundColor: C.spo2 }]} />
-        <Text style={[styles.label, { left: u(44.3 - 2), top: u(142.7 - 2 - 16), height: u(32), lineHeight: u(32), fontSize: u(23) }]}>SpO2</Text>
+        <Text style={[styles.label, { left: u(44.3 - 2), top: v(142.7 - 2 - 16), height: v(32), lineHeight: v(32), fontSize: v(23) }]}>SpO2</Text>
         <Bar
           box={[41.7, 163.4, 192, 17.3]}
           scale={scale}
+          verticalScale={verticalScale}
           colors={['#0087FF', '#0088FF', '#0071C3', '#005374', '#004F6A']}
           locations={[0, 0.25, 0.44, 0.65, 1]}
         />
-        <Text style={[styles.value, { left: u(243.4 - 2), top: u(171.7 - 2 - 16), height: u(32), lineHeight: u(32), fontSize: u(22) }]}>
+        <Text style={[styles.value, { left: u(243.4 - 2), top: v(171.7 - 2 - 16), height: v(32), lineHeight: v(32), fontSize: v(22) }]}>
           {pad(Math.min(spo2, 100), 2)}%
         </Text>
       </Tile>
@@ -353,6 +366,7 @@ export function FeatureGrid({
         x={44}
         y={365}
         scale={scale}
+        verticalScale={verticalScale}
         borderInset={borderInset}
         onPress={onChat}
       >
@@ -363,7 +377,7 @@ export function FeatureGrid({
             { borderRadius: u(20), borderWidth: Math.max(1, u(1.5)), backgroundColor: 'rgba(225,245,235,0.19)', borderColor: 'rgba(235,250,242,0.28)' },
           ]}
         />
-        <Avatars lefts={[44, 61.3, 81.6]} top={95.3} size={62.4} scale={scale} />
+        <Avatars lefts={[44, 61.3, 81.6]} top={95.3} size={62.4} scale={scale} verticalScale={verticalScale} />
         <View style={[styles.abs, at([151.3, 103, 159.4, 49]), { borderRadius: u(16), backgroundColor: C.pill }]} />
       </Tile>
 
@@ -376,11 +390,12 @@ export function FeatureGrid({
         x={415.3}
         y={365}
         scale={scale}
+        verticalScale={verticalScale}
         borderInset={borderInset}
         onPress={onFamily}
         badge={familyIncoming}
       >
-        <Avatars lefts={[28.3, 41.7, 57.7]} top={77.3} size={62.3} scale={scale} />
+        <Avatars lefts={[28.3, 41.7, 57.7]} top={77.3} size={62.3} scale={scale} verticalScale={verticalScale} />
         <View style={[styles.abs, at([136, 85.7, 185.7, 46]), { borderRadius: u(14), backgroundColor: C.skeleton }]} />
         <View
           style={[styles.abs, at([27.7, 148, 192, 12.3]), { borderRadius: u(6.2), backgroundColor: C.skeleton }]}
@@ -391,7 +406,7 @@ export function FeatureGrid({
           accessibilityLabel={familyConnected === null ? 'กำลังโหลดสมาชิกที่เชื่อมต่อ' : `เชื่อมต่อแล้ว ${familyConnected} คน`}
         >
           {familyConnected !== null && familyConnected > 0 ? (
-            <Text style={[styles.familyText, { fontSize: u(9) }]} numberOfLines={1}>
+            <Text style={[styles.familyText, { fontSize: v(9) }]} numberOfLines={1}>
               {familyConnected} connected
             </Text>
           ) : null}
@@ -405,7 +420,7 @@ export function FeatureGrid({
       radius={52 * panelScale}
       tint={PANEL_TINT}
       border={PANEL_BORDER}
-      style={{ width: panelWidth, height: DESIGN_HEIGHT * panelScale, alignSelf: 'center', borderWidth: 2 * panelScale, overflow: 'visible' }}
+      style={{ width: panelWidth, height: DESIGN_HEIGHT * panelScale + TILE_H * (verticalScale - panelScale), alignSelf: 'center', borderWidth: Math.max(1, 2 * panelScale), overflow: 'visible' }}
     >
       {tiles}
     </GlassPanel>
@@ -426,7 +441,7 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.42,
     elevation: 5,
   },
-  title: { position: 'absolute', width: '90%', fontWeight: '800', color: C.title },
+  title: { position: 'absolute', fontWeight: '800', color: C.title },
   divider: { position: 'absolute', backgroundColor: C.divider },
   clock: { position: 'absolute', textAlign: 'center', fontStyle: 'italic', fontWeight: '900', color: '#fff' },
   detailBox: {
