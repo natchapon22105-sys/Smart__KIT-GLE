@@ -1,12 +1,13 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { StyleSheet, View, useWindowDimensions } from 'react-native';
+import { ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useFocusEffect, useRouter } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AnimatedBackground } from '@/components/AnimatedBackground';
+import { Logo } from '@/components/Logo';
 import { ProfileHeader } from '@/components/home/ProfileHeader';
 import { WatchCard } from '@/components/home/WatchCard';
-import { ActivitySummary, FamilyRows, MedicineCard } from '@/components/home/FeatureGrid';
-import { box, FRAME, frameScale } from '@/components/home/design';
+import { FeatureGrid } from '@/components/home/FeatureGrid';
 import { useAuth } from '@/services/auth/AuthContext';
 import { useWatch } from '@/hooks/useWatch';
 import {
@@ -27,8 +28,8 @@ const VERSION_LABEL = '10.02.001';
 /** หน้าหลัก — ตามเฟรม Figma "KIT-GLE-main" */
 export default function Home() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
-  const scale = frameScale(width, height);
   const { user } = useAuth();
   const watch = useWatch();
   const [medicationList, setMedicationList] = useState<Awaited<ReturnType<typeof medications.list>> | null>(null);
@@ -38,6 +39,8 @@ export default function Home() {
   const [now, setNow] = useState(() => new Date());
   const [avatarUri, setAvatarUri] = useState<string | null>(null);
   const [familyInfo, setFamilyInfo] = useState<{ incoming: number; connected: number } | null>(null);
+
+  const logoSize = Math.min(width, 520) * 0.92;
 
   useFocusEffect(
     useCallback(() => {
@@ -136,25 +139,45 @@ export default function Home() {
 
   return (
     <View style={styles.root}>
-      {/* พื้นหลังเต็มจอทุกขนาด — สีวัดจากภาพดีไซน์ */}
-      <LinearGradient
-        colors={['#324D34', '#324D34', '#324A36', '#314638', '#2E3E37', '#32413E', '#2C3938', '#32403F']}
-        locations={[0.000, 0.019, 0.198, 0.382, 0.551, 0.725, 0.890, 1.000]}
-        style={StyleSheet.absoluteFill}
-      />
-      <View style={{ width: FRAME.width * scale, height: FRAME.height * scale }}>
-        <View style={[styles.frame, { transform: [{ scale }] }]}>
-          <AnimatedBackground color="rgba(80, 140, 105, 0.16)" cells={CELLS} width={FRAME.width} height={FRAME.height} />
-          <View style={[box(23, 535, 15, 307), styles.sideBar]} />
+      <LinearGradient colors={homeColors.bg} style={StyleSheet.absoluteFill} />
+      <AnimatedBackground color={homeColors.cell} />
 
+      {/* โลโก้จางเป็นลายน้ำหลังการ์ดนาฬิกา (ตามดีไซน์) — เปลี่ยนที่ assets/images/logo.png */}
+      <View
+        pointerEvents="none"
+        style={[styles.watermark, { top: Math.max(height * 0.6 - logoSize / 2, 0) }]}
+      >
+        <Logo size={logoSize} style={{ opacity: 0.16 }} />
+      </View>
+
+      <ScrollView
+        contentContainerStyle={[styles.scroll, { paddingTop: insets.top + 12 }]}
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={styles.column}>
           <ProfileHeader
             username={user?.username ?? 'UserName'}
+            active={watch.connected}
             version={VERSION_LABEL}
             onAddFamily={() => router.push('/(tabs)/family')}
             avatarUri={avatarUri}
           />
-          <ActivitySummary steps={watch.health?.steps ?? 0} onPress={() => router.push('/(tabs)/health')} />
-          <MedicineCard
+
+          <View style={styles.gap} />
+          <WatchCard
+            connected={watch.connected}
+            busy={watch.busy}
+            state={watch.state}
+            error={watch.error}
+            isMock={watch.isMock}
+            onConnect={watch.connect}
+            onDisconnect={watch.disconnect}
+          />
+
+          <View style={styles.gap} />
+          <FeatureGrid
+            steps={watch.health?.steps ?? 0}
+            spo2={watch.health?.spo2 ?? 0}
             nextDose={nextDose}
             doseStatus={doseStatus}
             doseStatusSaving={doseStatusSaving}
@@ -162,40 +185,24 @@ export default function Home() {
             medicationError={medicationError}
             now={now}
             onToggleDoseStatus={toggleDoseStatus}
-            onPress={() => router.push('/(tabs)/medi-remind')}
-          />
-          <WatchCard
-            connected={watch.connected}
-            busy={watch.busy}
-            state={watch.state}
-            error={watch.error}
-            onConnect={watch.connect}
-            onDisconnect={watch.disconnect}
-          />
-          <FamilyRows
+            onMedi={() => router.push('/(tabs)/medi-remind')}
+            onHealth={() => router.push('/(tabs)/health')}
             onChat={() => router.push('/(tabs)/chat')}
             onFamily={() => router.push('/(tabs)/family')}
             familyIncoming={familyInfo?.incoming ?? 0}
+            familyConnected={familyInfo?.connected ?? null}
           />
         </View>
-      </View>
+      </ScrollView>
     </View>
   );
 }
 
-/** ตำแหน่งวงกลมพื้นหลังตามภาพดีไซน์ (ยังลอยเคลื่อนไหวเหมือนเดิม) */
-const cell = (x: number, y: number, d: number, delay: number) => ({
-  x: (x - FRAME.x) / FRAME.width,
-  y: (y - FRAME.y) / FRAME.height,
-  size: d / FRAME.width,
-  drift: 6,
-  duration: 6000,
-  delay,
-});
-const CELLS = [cell(22, 22, 84, 0), cell(397, 202, 76, 700), cell(12, 322, 84, 400), cell(397, 497, 80, 900), cell(348, 541, 88, 200), cell(385, 825, 80, 600), cell(18, 865, 84, 300)];
-
 const styles = StyleSheet.create({
-  root: { flex: 1, alignItems: 'center', backgroundColor: '#32403F', overflow: 'hidden' },
-  frame: { width: FRAME.width, height: FRAME.height, transformOrigin: 'top left' },
-  sideBar: { borderRadius: 8, backgroundColor: 'rgba(41,89,87,0.8)', borderWidth: 1, borderColor: 'rgba(10,30,28,0.7)' },
+  root: { flex: 1, backgroundColor: '#2A4636' },
+  watermark: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
+  // เผื่อพื้นที่ด้านล่างให้แถบเมนูลอย (สูงประมาณ 48 + ขอบ)
+  scroll: { paddingBottom: 110, paddingHorizontal: 22, alignItems: 'center' },
+  column: { width: '100%', maxWidth: 440 },
+  gap: { height: 22 },
 });

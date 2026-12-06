@@ -1,10 +1,207 @@
 import React from 'react';
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
-import { box, icons } from './design';
+import { Image, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { GlassPanel } from './GlassPanel';
 import type { MedicationDoseStatus, UpcomingMedicationDose } from '@/services/medications';
 import { homeColors } from '@/theme/tokens';
 
-const pad = (n: number) => String(n).padStart(2, '0');
+const DESIGN_WIDTH = 812;
+const DESIGN_TILE_WIDTH = 354.4;
+const COMPACT_BREAKPOINT = 550;
+const tileIcons = {
+  medication: require('../../../assets/images/home/navclock.png'),
+  health: require('../../../assets/images/home/navhealth.png'),
+  chat: require('../../../assets/images/home/chat.png'),
+  family: require('../../../assets/images/home/familylink.png'),
+};
+
+function Tile({
+  icon,
+  title,
+  onPress,
+  badge,
+  children,
+  scale,
+  compact,
+  shiftX = 0,
+  headerOffset = 0,
+  headerGap = 8,
+  iconScale = 1,
+  iconTintColor,
+  iconOutlineColor,
+  iconBackground = false,
+}: {
+  icon: number;
+  title: string;
+  onPress: () => void;
+  /** จุดแจ้งเตือนสีแดงมุมขวาบนของช่อง (0/undefined = ไม่แสดง) */
+  badge?: number;
+  children: React.ReactNode;
+  scale: number;
+  compact: boolean;
+  shiftX?: number;
+  headerOffset?: number;
+  headerGap?: number;
+  iconScale?: number;
+  iconTintColor?: string;
+  iconOutlineColor?: string;
+  iconBackground?: boolean;
+}) {
+  const iconFrame = (
+    <View style={[styles.iconFrame, { width: 42 * scale, height: 42 * scale }]}>
+      {iconOutlineColor ? (
+        <Image
+          source={icon}
+          resizeMode="contain"
+          style={[
+            styles.iconImage,
+            {
+              width: 42 * scale,
+              height: 42 * scale,
+              transform: [{ scale: iconScale + 0.1 }],
+              tintColor: iconOutlineColor,
+            },
+          ]}
+        />
+      ) : null}
+      <Image
+        source={icon}
+        resizeMode="contain"
+        style={[
+          styles.iconImage,
+          {
+            width: 42 * scale,
+            height: 42 * scale,
+            transform: [{ scale: iconScale }],
+            tintColor: iconTintColor,
+          },
+        ]}
+      />
+    </View>
+  );
+
+  return (
+    <Pressable
+      style={[
+        styles.tileWrap,
+        {
+          width: compact ? '100%' : '48.23%',
+          height: 220 * scale,
+          transform: [{ translateX: compact ? 0 : shiftX * scale }],
+        },
+      ]}
+      onPress={onPress}
+      accessibilityLabel={title}
+    >
+      <View
+        style={[
+          styles.tile,
+          {
+            borderRadius: 52 * scale,
+            borderWidth: 2 * scale,
+            paddingHorizontal: 18 * scale,
+            paddingTop: 10 * scale,
+            paddingBottom: 18 * scale,
+          },
+        ]}
+      >
+        <LinearGradient
+          pointerEvents="none"
+          colors={['rgba(67, 112, 83, 0.72)', 'rgba(30, 65, 46, 0.82)']}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={StyleSheet.absoluteFill}
+        />
+        <View
+          style={[
+            styles.tileHead,
+            headerOffset ? { transform: [{ translateX: headerOffset * scale }] } : null,
+          ]}
+        >
+          {iconBackground ? (
+            <View
+              style={[
+                styles.iconBackground,
+                { width: 42 * scale, height: 42 * scale, borderRadius: 21 * scale },
+              ]}
+            >
+              {iconFrame}
+            </View>
+          ) : (
+            iconFrame
+          )}
+          <Text style={[styles.tileTitle, { fontSize: 32 * scale, marginLeft: headerGap * scale }]} numberOfLines={1}>
+            {title}
+          </Text>
+        </View>
+        <View
+          style={[
+            styles.tileLine,
+            { height: 1.5 * scale, marginTop: 6 * scale, marginBottom: 8 * scale, marginHorizontal: 6 * scale },
+          ]}
+        />
+        {children}
+        {badge ? (
+          <View
+            style={[
+              styles.badge,
+              {
+                top: -6 * scale,
+                right: -6 * scale,
+                minWidth: 22 * scale,
+                height: 22 * scale,
+                paddingHorizontal: 5 * scale,
+                borderRadius: 11 * scale,
+                borderWidth: 1.5 * scale,
+              },
+            ]}
+            accessibilityLabel={`${badge} คำขอใหม่`}
+          >
+            <Text style={[styles.badgeText, { fontSize: 12 * scale }]}>{badge > 9 ? '9+' : badge}</Text>
+          </View>
+        ) : null}
+      </View>
+    </Pressable>
+  );
+}
+
+function Bar({ pct, colors, scale }: { pct: number; colors: [string, string]; scale: number }) {
+  const w = `${Math.max(0, Math.min(100, pct))}%` as `${number}%`;
+  return (
+    <View style={[styles.track, { height: 18 * scale, borderRadius: 9 * scale }]}>
+      <LinearGradient
+        colors={colors}
+        start={{ x: 0, y: 0.5 }}
+        end={{ x: 1, y: 0.5 }}
+        style={{ width: w, height: '100%' }}
+      />
+    </View>
+  );
+}
+
+function AvatarStack({ scale }: { scale: number }) {
+  return (
+    <View style={styles.stack}>
+      {[0, 1, 2].map((i) => (
+        <View
+          key={i}
+          style={[
+            styles.stackDot,
+            {
+              width: 64 * scale,
+              height: 64 * scale,
+              borderRadius: 32 * scale,
+              borderWidth: 3 * scale,
+              marginLeft: i === 0 ? 0 : -44 * scale,
+            },
+          ]}
+        />
+      ))}
+    </View>
+  );
+}
+
+const pad = (n: number, len: number) => String(Math.max(0, Math.round(n))).padStart(len, '0');
 const WEEKDAYS = ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'];
 
 function formatDoseDate(date: Date, now: Date) {
@@ -16,55 +213,13 @@ function formatDoseDate(date: Date, now: Date) {
 }
 
 /**
- * วงนับก้าว + แถว CALORIE / DISTANCE / TIME — แตะเพื่อไปหน้า Health status
- * TODO(data): ยังไม่มีแหล่งข้อมูลแคลอรี/ระยะทาง/เวลา จึงแสดง 0.0 ตามดีไซน์
+ * ช่อง 4 ฟีเจอร์ในแผงขอบเขียวอมฟ้า (ตาม Figma): MediRemind · Health status · Chat for family · Family Link
+ * - Health status ใช้ค่าจริงจากนาฬิกา (หรือจำลอง); เป้าหมายก้าวสำหรับหลอดแถบ = 10,000
+ * - MediRemind แสดงคิวยาที่จะถึงจาก /api/medications; Chat / Family ยังเป็นโครงตามดีไซน์
  */
-export function ActivitySummary({ steps, onPress }: { steps: number; onPress: () => void }) {
-  const rows = [
-    { y: 202, h: 39, icon: icons.calorie, iy: 208, ix: 182, iw: 26, ih: 28, label: 'CALORIE', lx: 216, unit: 'KCAL', ux: 360 },
-    { y: 257, h: 38, icon: icons.distance, iy: 260, ix: 177, iw: 34, ih: 30, label: 'DISTANCE', lx: 216, unit: 'KM', ux: 371 },
-    { y: 311, h: 39, icon: icons.time, iy: 317, ix: 186, iw: 28, ih: 28, label: 'TIME', lx: 220, unit: 'H', ux: 381 },
-  ];
-  return (
-    <>
-      <Pressable style={[box(18, 199, 142, 151), styles.stepCard]} onPress={onPress} accessibilityRole="button" accessibilityLabel="Health status" />
-      <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-        <Image source={icons.steps} style={box(23, 201, 26, 26)} />
-        <View style={[box(58, 206, 63, 16), styles.stepTag]}>
-          <Text style={styles.stepTagText}>STEP COUNT</Text>
-        </View>
-        <View style={[box(36, 229, 106, 106), styles.ringOuter]}>
-          <View style={styles.ringInner}>
-            <Text style={styles.stepValue} numberOfLines={1} adjustsFontSizeToFit>
-              {Math.max(0, Math.round(steps))}
-            </Text>
-          </View>
-        </View>
-        <View style={[box(21, 359, 137, 3), styles.stepBase]} />
-      </View>
-
-      {rows.map((r) => (
-        <Pressable key={r.label} style={StyleSheet.flatten([box(175, r.y, 233, r.h), styles.stat])} onPress={onPress} accessibilityRole="button" accessibilityLabel={r.label} />
-      ))}
-      <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-        {rows.map((r) => (
-          <React.Fragment key={r.label}>
-            <Image source={r.icon} style={box(r.ix, r.iy, r.iw, r.ih)} />
-            <Text style={[box(r.lx, r.y + 10, 90, 20), styles.statText]}>{r.label}</Text>
-            <Text style={[box(313, r.y + 10, 36, 20), styles.statText]}>0.0</Text>
-            <Text style={[box(r.ux, r.y + 10, 46, 20), styles.statText]}>{r.unit}</Text>
-          </React.Fragment>
-        ))}
-      </View>
-    </>
-  );
-}
-
-/**
- * การ์ดยาถัดไป — แตะการ์ดไปหน้า MediRemind, แตะเวลาเพื่อบันทึก/ยกเลิกสถานะกินยา
- * สีเส้นใต้ชื่อยา: เขียว = กินแล้ว, แดง = ยังไม่กิน, ฟ้าหม่น = ไม่มีคิว
- */
-export function MedicineCard({
+export function FeatureGrid({
+  steps,
+  spo2,
   nextDose,
   doseStatus,
   doseStatusSaving,
@@ -72,8 +227,15 @@ export function MedicineCard({
   medicationError,
   now,
   onToggleDoseStatus,
-  onPress,
+  onMedi,
+  onHealth,
+  onChat,
+  onFamily,
+  familyIncoming = 0,
+  familyConnected = null,
 }: {
+  steps: number;
+  spo2: number;
   nextDose: UpcomingMedicationDose | null;
   doseStatus: MedicationDoseStatus | null;
   doseStatusSaving: boolean;
@@ -81,8 +243,21 @@ export function MedicineCard({
   medicationError: boolean;
   now: Date;
   onToggleDoseStatus: () => void;
-  onPress: () => void;
+  onMedi: () => void;
+  onHealth: () => void;
+  onChat: () => void;
+  onFamily: () => void;
+  /** จำนวนคำขอเชื่อมต่อ Family Link ที่รอฉันตอบ (แสดงเป็นแจ้งเตือนที่ช่อง) */
+  familyIncoming?: number;
+  /** จำนวนคนที่เชื่อมต่อแล้ว (null = ยังโหลดไม่เสร็จ/โหลดไม่ได้) */
+  familyConnected?: number | null;
 }) {
+  const { width: viewportWidth } = useWindowDimensions();
+  const panelWidth = Math.min(Math.max(viewportWidth - 44, 0), DESIGN_WIDTH);
+  const panelScale = panelWidth / DESIGN_WIDTH;
+  const compact = viewportWidth < COMPACT_BREAKPOINT;
+  const tileScale = compact ? Math.min(Math.max((panelWidth - 35) / DESIGN_TILE_WIDTH, 0.6), 1) : panelScale;
+  const scale = tileScale;
   const doseSubtitle = medicationError
     ? 'โหลดคิวไม่สำเร็จ'
     : medicationLoading
@@ -91,112 +266,281 @@ export function MedicineCard({
         ? `${formatDoseDate(nextDose.scheduledAt, now)}${nextDose.medication.details ? ` · ${nextDose.medication.details}` : ''}`
         : 'ยังไม่มีรายการยาที่จะถึง';
 
-  const image = nextDose?.medication.image;
-  const statusColor = doseStatus === 'taken' ? homeColors.medi : doseStatus === 'pending' ? homeColors.danger : '#5E8C99';
-
   return (
-    <>
-      <Pressable style={[box(46, 379, 333, 134), styles.medi]} onPress={onPress} accessibilityRole="button" accessibilityLabel="MediRemind" />
-      <View pointerEvents="none" style={[box(67, 401, 91, 89), styles.mediImage]}>
-        {image ? <Image source={{ uri: image }} style={StyleSheet.absoluteFill} resizeMode="cover" /> : null}
-      </View>
-      <Text pointerEvents="none" style={[box(174, 404, 195, 15), styles.mediName]} numberOfLines={1}>
-        MEDICIN :  {nextDose ? nextDose.medication.name : 'MEDICIN NAME'}
-      </Text>
-      <View pointerEvents="none" style={[box(170, 421, 181, 6), styles.mediLine, { backgroundColor: statusColor }]} />
-      <Pressable
-        style={box(170, 429, 181, 52)}
-        onPress={onToggleDoseStatus}
-        disabled={!nextDose || !doseStatus || doseStatusSaving || medicationLoading || medicationError}
-        accessibilityRole="button"
-        accessibilityLabel={
-          doseStatus === 'taken'
-            ? 'กินยาแล้ว แตะเพื่อยกเลิกสถานะ'
-            : 'ยังไม่ได้กินยา แตะเพื่อบันทึกว่ากินแล้ว'
-        }
-      >
-        <Text style={styles.clock}>
-          {nextDose ? `${pad(nextDose.scheduledAt.getHours())}:${pad(nextDose.scheduledAt.getMinutes())}` : '00:00'}
-        </Text>
-      </Pressable>
-      <View pointerEvents="none" style={[box(198, 474, 51, 6), styles.clockBar]} />
-      <View pointerEvents="none" style={[box(269, 474, 51, 6), styles.clockBar]} />
-      {nextDose || medicationError ? (
-        <Text pointerEvents="none" style={[box(170, 487, 181, 14), styles.mediSub]} numberOfLines={1}>
-          {doseSubtitle}
-        </Text>
-      ) : null}
-    </>
-  );
-}
-
-/** แถว CHAT FOR FAMILY และ FAMILY LINK */
-export function FamilyRows({
-  onChat,
-  onFamily,
-  familyIncoming = 0,
-}: {
-  onChat: () => void;
-  onFamily: () => void;
-  /** จำนวนคำขอเชื่อมต่อ Family Link ที่รอฉันตอบ */
-  familyIncoming?: number;
-}) {
-  return (
-    <>
-      <Pressable style={[box(45, 699, 334, 55), styles.row, styles.chatRow]} onPress={onChat} accessibilityRole="button" accessibilityLabel="Chat for family" />
-      <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-        <Image source={icons.chat} style={box(66, 705, 42, 39)} />
-        <Text style={[box(115, 714, 132, 16), styles.rowTitle]} numberOfLines={1} adjustsFontSizeToFit>CHAT FOR FAMILY</Text>
-        <View style={[box(112, 732, 132, 5), styles.rowLine]} />
-        {[247, 255, 263].map((x) => (
-          <View key={x} style={[box(x, 712, 29, 29), styles.dot]} />
-        ))}
-        <View style={[box(296, 716, 72, 22), styles.pill]} />
-      </View>
-
-      <Pressable style={[box(46, 769, 334, 55), styles.row]} onPress={onFamily} accessibilityRole="button" accessibilityLabel="Family Link" />
-      <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-        <Image source={icons.familylink} style={box(64, 777, 36, 41)} />
-        <Text style={[box(110, 783, 132, 16), styles.rowTitle]} numberOfLines={1}>FAMILY LINK</Text>
-        <View style={[box(106, 802, 133, 5), styles.rowLine]} />
-        <View style={[box(249, 786, 110, 22), styles.pill]} />
-        {familyIncoming > 0 ? (
-          <View style={[box(362, 764, 20, 20), styles.badge]} accessibilityLabel={`${familyIncoming} คำขอใหม่`}>
-            <Text style={styles.badgeText}>{familyIncoming > 9 ? '9+' : familyIncoming}</Text>
+    <GlassPanel
+      radius={compact ? 30 : 52 * panelScale}
+      tint="rgba(174, 218, 198, 0.13)"
+      border="rgba(36, 193, 128, 0.85)"
+      style={[
+        styles.panel,
+        {
+          width: panelWidth,
+          alignSelf: 'center',
+          transform: [{ translateX: compact ? 0 : -8 * panelScale }],
+          borderWidth: compact ? 1.5 : 2 * panelScale,
+          paddingLeft: compact ? 16 : 33 * panelScale,
+          paddingRight: compact ? 16 : 41 * panelScale,
+          paddingTop: compact ? 20 : 66 * panelScale,
+          paddingBottom: compact ? 24 : 52 * panelScale,
+        },
+      ]}
+    >
+      <View style={[styles.grid, { rowGap: compact ? Math.max(16, 18 * tileScale) : 78 * panelScale }]}>
+        <Tile icon={tileIcons.medication} title="MediRemind" onPress={onMedi} scale={tileScale} compact={compact} iconBackground>
+          <Text style={[styles.clock, { fontSize: 30 * scale, lineHeight: 34 * scale, letterSpacing: 2 * scale }]}>
+            {nextDose
+              ? `${pad(nextDose.scheduledAt.getHours(), 2)} : ${pad(nextDose.scheduledAt.getMinutes(), 2)}`
+              : '00 : 00'}
+          </Text>
+          <View
+            style={[
+              styles.detailBox,
+              { width: '80%', height: 52 * scale, marginTop: 0, padding: 6 * scale },
+            ]}
+          >
+            <Text style={[styles.detailText, { fontSize: 12 * scale }]} numberOfLines={1}>
+              Medication Details:
+            </Text>
+            <Text style={[styles.detailSubText, { fontSize: 10 * scale, marginTop: 3 * scale }]} numberOfLines={1}>
+              {nextDose ? `${nextDose.medication.name} · ${doseSubtitle}` : ''}
+            </Text>
           </View>
-        ) : null}
+          <Pressable
+            onPress={(event) => {
+              event.stopPropagation();
+              onToggleDoseStatus();
+            }}
+            disabled={!nextDose || !doseStatus || doseStatusSaving || medicationLoading || medicationError}
+            accessibilityRole="button"
+            accessibilityLabel={
+              doseStatus === 'taken'
+                ? 'กินยาแล้ว แตะเพื่อยกเลิกสถานะ'
+                : 'ยังไม่ได้กินยา แตะเพื่อบันทึกว่ากินแล้ว'
+            }
+            style={[styles.mediRow, { width: '77%', height: 20 * scale, marginTop: 19 * scale }]}
+          >
+            <LinearGradient
+              colors={
+                doseStatus === 'taken'
+                  ? ['#0EAA68', '#25D77B']
+                  : doseStatus === 'pending'
+                    ? ['#D64A4A', '#FF1E1E']
+                    : [homeColors.medi, '#00D83B']
+              }
+              start={{ x: 0, y: 0.5 }}
+              end={{ x: 1, y: 0.5 }}
+              style={[
+                styles.mediBar,
+                {
+                  height: 12 * scale,
+                  borderRadius: 6 * scale,
+                  borderWidth: 1 * scale,
+                  borderColor: 'rgba(7, 28, 16, 0.92)',
+                },
+              ]}
+            />
+            <View
+              style={[
+                styles.mediDot,
+                {
+                  width: 20 * scale,
+                  height: 20 * scale,
+                  borderRadius: 10 * scale,
+                  marginLeft: 10 * scale,
+                  backgroundColor: doseStatus === 'pending' ? homeColors.danger : '#00D83B',
+                  borderWidth: 1 * scale,
+                  borderColor: 'rgba(7, 28, 16, 0.92)',
+                },
+              ]}
+            />
+          </Pressable>
+        </Tile>
+
+        <Tile
+          icon={tileIcons.health}
+          title="Health status"
+          onPress={onHealth}
+          scale={tileScale}
+          compact={compact}
+          iconScale={1}
+          iconTintColor="#E9E9E9"
+          iconOutlineColor="#15231A"
+        >
+          <View style={[styles.metricHead, { marginTop: 2 * scale }]}>
+            <View style={[styles.metricDot, { width: 18 * scale, height: 18 * scale, borderRadius: 9 * scale, backgroundColor: homeColors.steps }]} />
+            <Text style={[styles.metricLabel, { marginLeft: 10 * scale, fontSize: 22 * scale }]}>Count steps</Text>
+          </View>
+          <View style={[styles.metricRow, { width: '82%', alignSelf: 'flex-start', marginLeft: 22 * scale, marginTop: 4 * scale }]}>
+            <View style={{ flex: 1 }}>
+              <Bar pct={100} colors={['#F2762E', '#B74C16']} scale={scale} />
+            </View>
+            <Text style={[styles.metricValue, { marginLeft: 6 * scale, minWidth: 58 * scale, fontSize: 22 * scale }]}>
+              {pad(Math.min(steps, 99999), 4)}
+            </Text>
+          </View>
+          <View style={[styles.metricHead, { marginTop: 12 * scale }]}>
+            <View style={[styles.metricDot, { width: 18 * scale, height: 18 * scale, borderRadius: 9 * scale, backgroundColor: homeColors.spo2 }]} />
+            <Text style={[styles.metricLabel, { marginLeft: 10 * scale, fontSize: 22 * scale }]}>SpO2</Text>
+          </View>
+          <View style={[styles.metricRow, { width: '82%', alignSelf: 'flex-start', marginLeft: 22 * scale, marginTop: 4 * scale }]}>
+            <View style={{ flex: 1 }}>
+              <Bar pct={100} colors={['#0A84FF', '#005A67']} scale={scale} />
+            </View>
+            <Text style={[styles.metricValue, { marginLeft: 6 * scale, minWidth: 58 * scale, fontSize: 22 * scale }]}>
+              {pad(Math.min(spo2, 100), 2)}%
+            </Text>
+          </View>
+        </Tile>
+
+        <Tile
+          icon={tileIcons.chat}
+          title="Chat for family"
+          onPress={onChat}
+          scale={tileScale}
+          compact={compact}
+          shiftX={compact ? 0 : 10}
+          headerOffset={compact ? 0 : 7}
+          headerGap={compact ? 8 : 14}
+        >
+          <View
+            style={[
+              styles.inner,
+              {
+                height: 104 * scale,
+                marginLeft: 6 * scale,
+                marginRight: 12 * scale,
+                marginTop: 8 * scale,
+                paddingTop: 14 * scale,
+                paddingBottom: 14 * scale,
+                paddingLeft: 16 * scale,
+                paddingRight: 12 * scale,
+                borderRadius: 20 * scale,
+                borderWidth: 1 * scale,
+              },
+            ]}
+          >
+            <AvatarStack scale={scale} />
+            <View style={[styles.pill, { height: 48 * scale, minWidth: 56 * scale, marginLeft: 5 * scale, borderRadius: 16 * scale }]} />
+          </View>
+        </Tile>
+
+        <Tile
+          icon={tileIcons.family}
+          title="Family Link"
+          onPress={onFamily}
+          badge={familyIncoming}
+          scale={tileScale}
+          compact={compact}
+          iconTintColor="#E9E9E9"
+          iconOutlineColor="#15231A"
+        >
+          <View
+            style={[
+              styles.familyInner,
+              {
+                height: 62 * scale,
+                marginLeft: 6 * scale,
+                marginRight: 11 * scale,
+                marginTop: 8 * scale,
+                paddingLeft: 2 * scale,
+                paddingRight: 2 * scale,
+              },
+            ]}
+          >
+            <AvatarStack scale={scale} />
+            <View style={[styles.pill, { height: 48 * scale, minWidth: 56 * scale, marginLeft: 4 * scale, borderRadius: 16 * scale }]} />
+          </View>
+          <View
+            style={[
+              styles.skel,
+              { width: '61%', height: 12 * scale, marginLeft: 8 * scale, marginTop: 8 * scale, borderRadius: 6 * scale },
+            ]}
+            accessibilityLabel={familyIncoming ? `${familyIncoming} คำขอใหม่` : 'ไม่มีคำขอใหม่'}
+          />
+          <View
+            style={[
+              styles.skel,
+              { width: '61%', height: 12 * scale, marginRight: 5 * scale, marginTop: 11 * scale, alignSelf: 'flex-end', borderRadius: 6 * scale },
+            ]}
+            accessibilityLabel={familyConnected === null ? 'กำลังโหลดสมาชิกที่เชื่อมต่อ' : `เชื่อมต่อแล้ว ${familyConnected} คน`}
+          >
+            {familyConnected !== null && familyConnected > 0 ? (
+              <Text style={[styles.familyText, { fontSize: 9 * scale, marginTop: 0 }]} numberOfLines={1}>
+                {familyConnected} connected
+              </Text>
+            ) : null}
+          </View>
+        </Tile>
       </View>
-    </>
+    </GlassPanel>
   );
 }
-
-const outline = '0px 0px 2px #000, 0px 0px 2px #000';
 
 const styles = StyleSheet.create({
-  stepCard: { borderRadius: 9, backgroundColor: 'rgba(143,150,145,0.4)', borderWidth: 1, borderColor: 'rgba(220,235,225,0.35)', boxShadow: '0px 5px 8px rgba(0,0,0,0.3)' },
-  stepTag: { borderRadius: 3, backgroundColor: '#FF7700', alignItems: 'center', justifyContent: 'center' },
-  stepTagText: { fontSize: 8, lineHeight: 10, fontWeight: '800', color: '#fff' },
-  ringOuter: { borderRadius: 53, borderWidth: 9, borderColor: 'rgba(150,170,158,0.55)', alignItems: 'center', justifyContent: 'center' },
-  ringInner: { width: 90, height: 90, borderRadius: 45, borderWidth: 1, borderColor: 'rgba(15,25,18,0.6)', alignItems: 'center', justifyContent: 'center' },
-  stepValue: { fontSize: 31, fontWeight: '800', color: '#fff' },
-  stepBase: { borderRadius: 2, backgroundColor: '#D9D9D9', boxShadow: '0px 3px 4px rgba(0,0,0,0.4)' },
-  stat: { borderRadius: 6, backgroundColor: '#BDC5BF', borderWidth: 1, borderColor: '#101512', boxShadow: '0px 4px 5px rgba(0,0,0,0.3)' },
-  statText: { fontSize: 15.5, lineHeight: 20, fontWeight: '900', color: '#000' },
+  panel: { padding: 14 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
+  tileWrap: { flexShrink: 0 },
+  tile: {
+    height: '100%',
+    overflow: 'hidden',
+    backgroundColor: 'rgba(42, 84, 61, 0.84)',
+    borderColor: 'rgba(18, 54, 37, 0.92)',
+    shadowColor: '#0A2417',
+    shadowOffset: { width: 0, height: 5 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 4,
+  },
+  tileHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
+  iconFrame: { alignItems: 'center', justifyContent: 'center' },
+  iconImage: { position: 'absolute' },
+  iconBackground: { alignItems: 'center', justifyContent: 'center', backgroundColor: '#DADADA' },
+  tileTitle: { flexShrink: 1, fontWeight: '900', color: homeColors.textMain },
+  tileLine: { backgroundColor: 'rgba(12, 31, 21, 0.78)' },
 
-  medi: { borderRadius: 18, backgroundColor: 'rgba(172,181,177,0.5)', boxShadow: '0px 4px 10px rgba(0,0,0,0.25)' },
-  mediImage: { borderRadius: 4, overflow: 'hidden', backgroundColor: '#D9D9D9', borderWidth: 1, borderColor: 'rgba(40,40,40,0.5)', boxShadow: '0px 4px 4px rgba(0,0,0,0.3)' },
-  mediName: { fontSize: 11.5, lineHeight: 15, fontWeight: '800', color: '#fff', textShadow: outline },
-  mediLine: { borderRadius: 3, borderWidth: 1, borderColor: 'rgba(190,225,235,0.6)' },
-  clock: { textAlign: 'center', fontSize: 42, lineHeight: 46, fontWeight: '800', color: '#fff', textShadow: outline },
-  clockBar: { borderRadius: 3, backgroundColor: '#D9D9D9', borderWidth: 1, borderColor: '#222' },
-  mediSub: { textAlign: 'center', fontSize: 10, lineHeight: 14, color: '#fff' },
+  clock: { fontWeight: '800', color: homeColors.textMain, textAlign: 'center' },
+  detailBox: {
+    alignSelf: 'center',
+    justifyContent: 'flex-start',
+    borderWidth: 1,
+    borderRadius: 4,
+    borderColor: 'rgba(220, 244, 232, 0.45)',
+    backgroundColor: 'rgba(218, 237, 228, 0.25)',
+  },
+  detailText: { fontWeight: '800', color: homeColors.textMain },
+  detailSubText: { color: homeColors.textDim },
+  mediRow: { flexDirection: 'row', alignSelf: 'center', alignItems: 'center' },
+  mediBar: { flex: 1 },
+  mediDot: { backgroundColor: homeColors.medi },
 
-  chatRow: { backgroundColor: 'rgba(73,109,103,0.6)' },
-  row: { borderRadius: 28, backgroundColor: 'rgba(70,93,81,0.6)', borderWidth: 1, borderColor: 'rgba(180,215,200,0.45)', boxShadow: '0px 5px 10px rgba(0,0,0,0.3)' },
-  rowTitle: { fontSize: 13.5, lineHeight: 16, fontWeight: '800', color: '#fff', textShadow: outline },
-  rowLine: { borderRadius: 3, backgroundColor: '#fff', borderWidth: 1, borderColor: '#222' },
-  dot: { borderRadius: 15, backgroundColor: '#D9D9D9', borderWidth: 1, borderColor: '#111' },
-  pill: { borderRadius: 7, backgroundColor: '#D9D9D9', borderWidth: 1, borderColor: '#111' },
-  badge: { borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: homeColors.danger, borderWidth: 1.5, borderColor: '#fff' },
-  badgeText: { color: '#fff', fontSize: 11, fontWeight: '900' },
+  metricHead: { flexDirection: 'row', alignItems: 'center' },
+  metricDot: {},
+  metricLabel: { fontWeight: '700', color: homeColors.textMain },
+  metricRow: { flexDirection: 'row', alignItems: 'center' },
+  metricValue: { textAlign: 'left', color: homeColors.textMain },
+  track: { backgroundColor: homeColors.track, overflow: 'hidden' },
+
+  inner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'rgba(210, 232, 220, 0.12)',
+    borderColor: 'rgba(220, 244, 232, 0.2)',
+  },
+  familyInner: { flexDirection: 'row', alignItems: 'center' },
+  stack: { flexDirection: 'row', alignItems: 'center' },
+  stackDot: {
+    backgroundColor: '#DADADA',
+    borderColor: '#111A14',
+  },
+  pill: { flex: 1, backgroundColor: 'rgba(224, 224, 224, 0.94)' },
+  badge: {
+    position: 'absolute',
+    backgroundColor: homeColors.danger,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderColor: 'rgba(255,255,255,0.9)',
+  },
+  badgeText: { color: '#fff', fontWeight: '900' },
+  familyText: { color: '#365242', fontWeight: '800' },
+  skel: { backgroundColor: 'rgba(220, 232, 225, 0.74)' },
 });

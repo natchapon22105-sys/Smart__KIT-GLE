@@ -1,17 +1,20 @@
 import React from 'react';
-import { ActivityIndicator, Image, Pressable, StyleSheet, Text, View } from 'react-native';
-import { box, icons } from './design';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { GlassPanel } from './GlassPanel';
 import { homeColors } from '@/theme/tokens';
 
 /**
- * การ์ดสถานะนาฬิกา: "YOUR WATCH IS DISCONNECTED" + ปุ่ม connect มุมขวาบน (ตามดีไซน์)
- * สถานะกำลังค้นหา / เชื่อมต่อแล้ว / ผิดพลาด ไม่มีในดีไซน์ — ใช้การ์ดเดิมเปลี่ยนข้อความ
+ * การ์ดสถานะนาฬิกา: "Your watch is disconnected." + ปุ่ม CONNECT (ตาม Figma)
+ * สถานะอื่น (กำลังค้นหา / เชื่อมต่อแล้ว / ผิดพลาด) ไม่มีใน Figma — ผมเพิ่มข้อความ/ปุ่มพื้นฐานเพื่อให้ใช้งานได้จริง
+ * TODO(figma): ขอดีไซน์สถานะ connected / scanning จากเจ้าของ
  */
 export function WatchCard({
   connected,
   busy,
   state,
   error,
+  isMock,
   onConnect,
   onDisconnect,
 }: {
@@ -19,54 +22,61 @@ export function WatchCard({
   busy: boolean;
   state: string;
   error: string | null;
+  isMock: boolean;
   onConnect: () => void;
   onDisconnect: () => void;
 }) {
   const message = busy
     ? state === 'scanning'
-      ? 'SEARCHING FOR YOUR WATCH...'
-      : 'CONNECTING TO YOUR WATCH...'
+      ? 'Searching for your watch...'
+      : 'Connecting to your watch...'
     : connected
-      ? 'YOUR WATCH IS CONNECTED'
-      : 'YOUR WATCH IS DISCONNECTED';
+      ? 'Your watch is connected.'
+      : 'Your watch is disconnected.';
 
   return (
-    <>
-      <View style={[box(46, 540, 334, 144), styles.card]} />
-      <Image
-        source={icons.bluetooth}
-        style={[box(194, 578, 34, 46), connected && { tintColor: homeColors.ok }]}
-      />
-      <Text style={[box(46, 627, 330, 18), styles.message]} numberOfLines={1}>
-        {message}
-      </Text>
-      {error ? (
-        <Text style={[box(56, 650, 314, 30), styles.error]} numberOfLines={2}>
-          {error}
-        </Text>
-      ) : null}
+    <GlassPanel radius={30} style={styles.card}>
+      <Ionicons name="bluetooth" size={56} color={connected ? homeColors.ok : 'rgba(255,255,255,0.55)'} />
+      <Text style={styles.message}>{message}</Text>
+
       <Pressable
         onPress={connected ? onDisconnect : onConnect}
         disabled={busy}
         accessibilityRole="button"
         accessibilityLabel={connected ? 'Disconnect' : 'Connect'}
-        hitSlop={14}
-        style={[box(297, 548, 71, 13), styles.btn]}
+        style={[styles.btn, busy && { opacity: 0.7 }]}
       >
         {busy ? (
-          <ActivityIndicator size="small" color="#fff" style={{ transform: [{ scale: 0.5 }] }} />
+          <ActivityIndicator color="#111" />
         ) : (
-          <Text style={styles.btnText}>{connected ? 'disconnect' : 'connect'}</Text>
+          <>
+            <Ionicons name="bluetooth" size={16} color="#111" />
+            <Text style={styles.btnText}>{connected ? 'DISCONNECT' : 'CONNECT'}</Text>
+          </>
         )}
       </Pressable>
-    </>
+
+      {error ? <Text style={styles.error}>{error}</Text> : null}
+      {isMock ? <Text style={styles.mock}>โหมดนาฬิกาจำลอง (ไม่ใช่ Bluetooth จริง)</Text> : null}
+    </GlassPanel>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: 6, borderWidth: 1, borderColor: 'rgba(10,15,12,0.75)', backgroundColor: 'rgba(191,192,191,0.6)', boxShadow: '0px 4px 8px rgba(0,0,0,0.3)' },
-  message: { textAlign: 'center', fontSize: 14, lineHeight: 18, fontWeight: '900', color: '#575E5B' },
-  error: { textAlign: 'center', fontSize: 11, color: '#7A0D0D' },
-  btn: { borderRadius: 7, alignItems: 'center', justifyContent: 'center', backgroundColor: '#255516', borderWidth: 1, borderColor: '#0C1F09' },
-  btnText: { fontSize: 10, lineHeight: 11, fontWeight: '600', color: '#fff' },
+  card: { width: '100%', minHeight: 230, alignItems: 'center', justifyContent: 'center', paddingVertical: 22, paddingHorizontal: 16 },
+  message: { marginTop: 10, fontSize: 15, color: homeColors.textDim },
+  btn: {
+    marginTop: 16,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    minWidth: 152,
+    height: 34,
+    paddingHorizontal: 18,
+    borderRadius: 17,
+    backgroundColor: homeColors.connect,
+  },
+  btnText: { marginLeft: 6, fontSize: 14, fontWeight: '900', color: '#111' },
+  error: { marginTop: 12, textAlign: 'center', fontSize: 12, color: '#FFB4A8' },
+  mock: { marginTop: 10, fontSize: 10, color: homeColors.textDim },
 });
