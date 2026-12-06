@@ -88,7 +88,7 @@ const s = StyleSheet.create({
     justifyContent: 'center',
     alignSelf: 'center',
   },
-  busy: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0,0,0,0.45)', alignItems: 'center', justifyContent: 'center' },
+  busy: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(0,0,0,0.45)', alignItems: 'center', justifyContent: 'center' },
   cam: {
     position: 'absolute',
     right: 2,

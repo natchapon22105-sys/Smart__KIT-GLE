@@ -6,6 +6,9 @@ import { useAuth } from '@/services/auth/AuthContext';
  * แถบเมนูล่างเป็นแบบกำหนดเอง (BottomNav) ตาม Figma: Family Link (ไอคอนรูปคน) · MediRemind · หน้าหลัก · Health · Setting
  * หน้า family ไม่อยู่บนแถบเมนู (เข้าจากปุ่มเพิ่มคนและช่อง Family Link ในหน้าหลัก) — BottomNav วาดเฉพาะ 5 ปุ่มที่กำหนด
  */
+// เริ่มที่หน้าหลักเสมอ (Tabs เวอร์ชันนี้ไม่รับ prop initialRouteName ตรง ๆ)
+export const unstable_settings = { initialRouteName: 'home' };
+
 export default function TabsLayout() {
   const { user, loading } = useAuth();
   // ยังไม่ล็อกอิน → กลับไปหน้า Sign In (กันเข้าตรง ๆ ผ่าน URL บนเว็บ และหลัง logout)
@@ -13,7 +16,6 @@ export default function TabsLayout() {
 
   return (
     <Tabs
-      initialRouteName="home"
       tabBar={(props) => <BottomNav {...props} />}
       screenOptions={{ headerShown: false }}
     >
