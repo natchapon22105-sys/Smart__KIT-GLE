@@ -1,0 +1,23 @@
+KIT-GLE Local Test Preflight Report
+Date: 2026-12-02
+Requested scope: Local Docker Compose; CRUD allowed only for newly created dummy records, with cleanup.
+Test code changes: None.
+
+Execution status
+- Runtime test iterations completed: 0 of 100.
+- CRUD/API testing: Not run.
+- Local Docker Compose: Unavailable; Docker is not installed or available on PATH.
+- Backend health endpoint: http://127.0.0.1:4000/healthz did not respond.
+- Backend typecheck: PASS (`npm run typecheck`).
+- No requests that read or modify application data were sent. The only runtime probe was a GET to the local health endpoint.
+- The backend `.env` file was present; its contents were not read or recorded.
+
+Static observation (not dynamically verified)
+- MEDIUM: `GET /api/profile/users/:userId` returns date of birth, height, weight, and avatar for any authenticated requester before checking family-link permissions. The later permission checks govern health and medication data only. Review whether these profile fields should be restricted to self or authorized family members.
+- Location: `backend/src/routes/profile.ts`, around line 44.
+
+Limitations
+This is a preflight/static observation, not the requested 100-run system/security test. No per-run test reports were generated because the application and database were not available; generating 100 blocked reports would misrepresent them as completed tests.
+
+To continue
+Make Docker available and start the approved local test stack with a disposable/test database. Then confirm the backend health endpoint responds before running the 100 iterations. Do not use production credentials or production data.
