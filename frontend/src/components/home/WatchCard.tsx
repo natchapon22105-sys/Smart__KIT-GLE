@@ -4,10 +4,13 @@ import { Ionicons } from '@expo/vector-icons';
 import { GlassPanel } from './GlassPanel';
 import { homeColors } from '@/theme/tokens';
 
+/** ขนาดในหน่วยพิกเซลของภาพดีไซน์ (กว้าง 424): การ์ด 340×238 + ปุ่มใต้การ์ด 147×34 */
+export const WATCH_CARD = { cardW: 340, cardH: 238, btnW: 147, btnH: 34, btnGap: 29 };
+
 /**
- * การ์ดสถานะนาฬิกา: "Your watch is disconnected." + ปุ่ม CONNECT (ตาม Figma)
- * สถานะอื่น (กำลังค้นหา / เชื่อมต่อแล้ว / ผิดพลาด) ไม่มีใน Figma — ผมเพิ่มข้อความ/ปุ่มพื้นฐานเพื่อให้ใช้งานได้จริง
- * TODO(figma): ขอดีไซน์สถานะ connected / scanning จากเจ้าของ
+ * การ์ดสถานะนาฬิกา + ปุ่ม CONNECT / DISCONNECT ตามดีไซน์
+ * TODO(watch): ยังไม่ใส่รูปนาฬิกาตามที่ขอ — ตอนนี้แสดงไอคอนบลูทูธและข้อความสถานะแทน
+ * TODO(firmware): บรรทัด "Version: XXX -XXXX-XXX" เป็นข้อความตัวอย่างจากดีไซน์ รอรูปแบบเลขเวอร์ชันเฟิร์มแวร์
  */
 export function WatchCard({
   connected,
@@ -15,16 +18,20 @@ export function WatchCard({
   state,
   error,
   isMock,
+  version,
   onConnect,
   onDisconnect,
+  scale: k = 1,
 }: {
   connected: boolean;
   busy: boolean;
   state: string;
   error: string | null;
   isMock: boolean;
+  version: string;
   onConnect: () => void;
   onDisconnect: () => void;
+  scale?: number;
 }) {
   const message = busy
     ? state === 'scanning'
@@ -33,50 +40,59 @@ export function WatchCard({
     : connected
       ? 'Your watch is connected.'
       : 'Your watch is disconnected.';
+  const { cardW, cardH, btnW, btnH, btnGap } = WATCH_CARD;
 
   return (
-    <GlassPanel radius={30} style={styles.card}>
-      <Ionicons name="bluetooth" size={56} color={connected ? homeColors.ok : 'rgba(255,255,255,0.55)'} />
-      <Text style={styles.message}>{message}</Text>
+    <View style={{ width: cardW * k, alignItems: 'center' }}>
+      <GlassPanel
+        radius={34 * k}
+        tint="rgba(205,222,212,0.2)"
+        border="rgba(225,240,232,0.38)"
+        style={[styles.card, { width: cardW * k, height: cardH * k }]}
+      >
+        <Ionicons name="bluetooth" size={56 * k} color={connected ? homeColors.ok : 'rgba(255,255,255,0.5)'} />
+        <Text style={[styles.message, { fontSize: 14 * k, marginTop: 8 * k }]}>{message}</Text>
+        {error ? <Text style={[styles.error, { fontSize: 12 * k }]}>{error}</Text> : null}
+        {isMock ? <Text style={[styles.mock, { fontSize: 10 * k }]}>โหมดนาฬิกาจำลอง (ไม่ใช่ Bluetooth จริง)</Text> : null}
+        <Text style={[styles.version, { fontSize: 11 * k, lineHeight: 15 * k, bottom: 22 * k }]}>
+          Version: XXX -XXXX-XXX{'\n'}
+          {version}
+        </Text>
+      </GlassPanel>
 
       <Pressable
         onPress={connected ? onDisconnect : onConnect}
         disabled={busy}
         accessibilityRole="button"
         accessibilityLabel={connected ? 'Disconnect' : 'Connect'}
-        style={[styles.btn, busy && { opacity: 0.7 }]}
+        style={[
+          styles.btn,
+          {
+            width: btnW * k,
+            height: btnH * k,
+            borderRadius: (btnH * k) / 2,
+            marginTop: btnGap * k,
+            backgroundColor: connected ? '#701B1B' : '#1F5C2B',
+          },
+          busy && { opacity: 0.7 },
+        ]}
       >
         {busy ? (
-          <ActivityIndicator color="#111" />
+          <ActivityIndicator color="#fff" />
         ) : (
-          <>
-            <Ionicons name="bluetooth" size={16} color="#111" />
-            <Text style={styles.btnText}>{connected ? 'DISCONNECT' : 'CONNECT'}</Text>
-          </>
+          <Text style={[styles.btnText, { fontSize: 12 * k }]}>{connected ? 'DISCONNECT' : 'CONNECT'}</Text>
         )}
       </Pressable>
-
-      {error ? <Text style={styles.error}>{error}</Text> : null}
-      {isMock ? <Text style={styles.mock}>โหมดนาฬิกาจำลอง (ไม่ใช่ Bluetooth จริง)</Text> : null}
-    </GlassPanel>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { width: '100%', minHeight: 230, alignItems: 'center', justifyContent: 'center', paddingVertical: 22, paddingHorizontal: 16 },
-  message: { marginTop: 10, fontSize: 15, color: homeColors.textDim },
-  btn: {
-    marginTop: 16,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    minWidth: 152,
-    height: 34,
-    paddingHorizontal: 18,
-    borderRadius: 17,
-    backgroundColor: homeColors.connect,
-  },
-  btnText: { marginLeft: 6, fontSize: 14, fontWeight: '900', color: '#111' },
-  error: { marginTop: 12, textAlign: 'center', fontSize: 12, color: '#FFB4A8' },
-  mock: { marginTop: 10, fontSize: 10, color: homeColors.textDim },
+  card: { alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16 },
+  message: { color: 'rgba(255,255,255,0.62)', textAlign: 'center' },
+  error: { marginTop: 10, textAlign: 'center', color: '#FFB4A8' },
+  mock: { marginTop: 8, color: 'rgba(255,255,255,0.62)' },
+  version: { position: 'absolute', textAlign: 'center', fontWeight: '800', color: 'rgba(235,240,237,0.62)' },
+  btn: { alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#111' },
+  btnText: { fontWeight: '900', color: '#fff' },
 });

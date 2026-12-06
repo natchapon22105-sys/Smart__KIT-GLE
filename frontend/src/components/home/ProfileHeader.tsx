@@ -1,14 +1,19 @@
 import React from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import { GlassPanel } from './GlassPanel';
 import { homeColors } from '@/theme/tokens';
 
+const icons = {
+  avatar: require('../../../assets/images/home/ic_avatar.png'),
+  addFamily: require('../../../assets/images/home/ic_addfamily.png'),
+};
+
+/** ความสูงส่วนหัวในหน่วยพิกเซลของภาพดีไซน์ (กว้าง 424) */
+export const PROFILE_HEADER_HEIGHT = 151;
+
 /**
- * ส่วนหัวหน้าหลัก: รูปโปรไฟล์ + UserName / @UserName + ปุ่มเพิ่มคนในครอบครัว
- * + Status: Active/Inactive + Version
- * TODO(figma): ไอคอนเป็น Ionicons ชั่วคราว — export ไอคอนจริงจาก Figma มาแทนได้
- * TODO(profile): รูปโปรไฟล์จริงยังไม่มีระบบอัปโหลด ตอนนี้เป็นรูปคนเทาเหมือนใน Figma
+ * ส่วนหัวหน้าหลักตามดีไซน์ (กว้าง 424): รูปโปรไฟล์ + UserName / @UserName + ปุ่มเพิ่มคนในครอบครัว
+ * + ป้าย Status + Version — scale = ความกว้างจริง / 424
+ * TODO(profile): รูปโปรไฟล์จริงยังไม่มีระบบอัปโหลด ถ้าไม่มีจะแสดงรูปคนเทา
  */
 export function ProfileHeader({
   username,
@@ -16,6 +21,7 @@ export function ProfileHeader({
   version,
   onAddFamily,
   avatarUri,
+  scale: k = 1,
 }: {
   username: string;
   active: boolean;
@@ -23,87 +29,91 @@ export function ProfileHeader({
   onAddFamily: () => void;
   /** รูปโปรไฟล์ (data URI) — ไม่มีก็แสดงรูปคนเทา */
   avatarUri?: string | null;
+  scale?: number;
 }) {
+  // พิกัดวัดจากภาพดีไซน์ โดยจุดบนสุดของส่วนหัวอยู่ที่ y = 60
+  const at = (x: number, y: number, w: number, h: number) => ({
+    position: 'absolute' as const,
+    left: x * k,
+    top: (y - 60) * k,
+    width: w * k,
+    height: h * k,
+  });
   return (
-    <View style={styles.wrap}>
-      {/* เส้นตกแต่งบาง ๆ ตามดีไซน์ */}
-      <View pointerEvents="none" style={[styles.line, { top: 0, left: 0, width: '30%' }]} />
-      <View pointerEvents="none" style={[styles.line, { top: 8, right: 0, width: '32%' }]} />
+    <View style={{ width: 424 * k, height: PROFILE_HEADER_HEIGHT * k }}>
+      <View pointerEvents="none" style={[at(0, 65, 100, 99), styles.band]} />
+      <View pointerEvents="none" style={[at(283, 68, 141, 9), styles.bar, { borderTopLeftRadius: 5 * k, borderBottomLeftRadius: 5 * k }]} />
+      <View pointerEvents="none" style={[at(367, 132, 57, 8), styles.bar, { borderTopLeftRadius: 4 * k, borderBottomLeftRadius: 4 * k }]} />
+      <View pointerEvents="none" style={[at(267, 197, 157, 5), styles.bar, { borderTopLeftRadius: 3 * k, borderBottomLeftRadius: 3 * k }]} />
 
-      <View style={styles.row}>
-        <View style={styles.avatarRing}>
-          <View style={styles.avatar}>
-            {avatarUri ? (
-              <Image source={{ uri: avatarUri }} style={StyleSheet.absoluteFill} resizeMode="cover" />
-            ) : (
-              <Ionicons name="person" size={78} color="#C2C2C2" style={{ marginBottom: -10 }} />
-            )}
-          </View>
+      <View style={[at(33, 66, 98, 98), styles.avatarRing, { borderRadius: 49 * k }]}>
+        <View style={{ width: 74 * k, height: 74 * k, borderRadius: 37 * k, overflow: 'hidden' }}>
+          <Image
+            source={avatarUri ? { uri: avatarUri } : icons.avatar}
+            style={StyleSheet.absoluteFill}
+            resizeMode="cover"
+          />
         </View>
-
-        <View style={styles.names}>
-          <Text style={styles.username} numberOfLines={1} adjustsFontSizeToFit>
-            {username}
-          </Text>
-          <Text style={styles.handle} numberOfLines={1}>
-            @{username}
-          </Text>
-        </View>
-
-        <Pressable onPress={onAddFamily} accessibilityRole="button" accessibilityLabel="เพิ่มสมาชิกครอบครัว" hitSlop={6}>
-          <GlassPanel radius={22} style={styles.addBtn}>
-            <Ionicons name="person-add" size={24} color="rgba(255,255,255,0.78)" />
-          </GlassPanel>
-        </Pressable>
       </View>
 
-      <View style={styles.row2}>
-        <View style={styles.statusPill}>
-          <Text style={styles.statusText}>Status: {active ? 'Active' : 'Inactive'}</Text>
-          <View style={[styles.dot, { backgroundColor: active ? homeColors.ok : homeColors.danger }]} />
-        </View>
-        <Text style={styles.version}>Version: {version}</Text>
+      <Text style={[at(142, 80, 190, 40), styles.username, { fontSize: 31 * k, lineHeight: 40 * k }]} numberOfLines={1} adjustsFontSizeToFit>
+        {username}
+      </Text>
+      <View pointerEvents="none" style={[at(141, 113, 171, 5), styles.underline]} />
+      <Text style={[at(153, 120, 180, 16), styles.handle, { fontSize: 12 * k, lineHeight: 16 * k }]} numberOfLines={1}>
+        @{username}
+      </Text>
+
+      <Pressable
+        onPress={onAddFamily}
+        accessibilityRole="button"
+        accessibilityLabel="เพิ่มสมาชิกครอบครัว"
+        hitSlop={8}
+        style={[at(343, 83, 81, 46), styles.addBtn, { borderTopLeftRadius: 23 * k, borderBottomLeftRadius: 23 * k }]}
+      >
+        <Image source={icons.addFamily} style={{ width: 38 * k, height: 38 * k, marginLeft: 14 * k }} resizeMode="contain" />
+      </Pressable>
+
+      <View style={[at(18, 187, 152, 24), styles.statusPill, { borderRadius: 12 * k }]}>
+        <Text style={[styles.statusText, { fontSize: 14 * k }]} numberOfLines={1}>
+          Status: {active ? 'active' : 'inactive'}
+        </Text>
+        <View
+          style={{
+            position: 'absolute',
+            right: 12 * k,
+            width: 15 * k,
+            height: 15 * k,
+            borderRadius: 8 * k,
+            backgroundColor: active ? '#00FF00' : homeColors.danger,
+            borderWidth: Math.max(1, k),
+            borderColor: '#111',
+          }}
+        />
       </View>
+      <Text style={[at(240, 181, 161, 16), styles.version, { fontSize: 12 * k, lineHeight: 16 * k }]} numberOfLines={1}>
+        Version: {version}
+      </Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  wrap: { width: '100%' },
-  line: { position: 'absolute', height: 1, backgroundColor: 'rgba(255,255,255,0.28)' },
-  row: { flexDirection: 'row', alignItems: 'center', marginTop: 12 },
+  band: { backgroundColor: 'rgba(20,45,30,0.28)', borderTopWidth: 1, borderBottomWidth: 1, borderColor: 'rgba(160,200,180,0.3)' },
+  bar: { backgroundColor: 'rgba(30,60,42,0.55)', borderTopWidth: 1, borderColor: 'rgba(150,195,175,0.35)' },
   avatarRing: {
-    width: 100,
-    height: 100,
-    borderRadius: 50,
     backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#111',
     alignItems: 'center',
     justifyContent: 'center',
+    boxShadow: '0px 4px 10px rgba(0,0,0,0.4)',
   },
-  avatar: {
-    width: 88,
-    height: 88,
-    borderRadius: 44,
-    backgroundColor: '#6B6B6B',
-    overflow: 'hidden',
-    alignItems: 'center',
-    justifyContent: 'flex-end',
-  },
-  names: { flex: 1, marginLeft: 12, marginRight: 8 },
-  username: { fontSize: 30, fontWeight: '900', color: homeColors.username },
-  handle: { marginTop: 2, marginLeft: 10, fontSize: 12, color: homeColors.textDim },
-  addBtn: { width: 76, height: 44, alignItems: 'center', justifyContent: 'center' },
-  row2: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 10 },
-  statusPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: homeColors.statusPill,
-    borderRadius: 14,
-    paddingVertical: 3,
-    paddingLeft: 10,
-    paddingRight: 8,
-  },
-  statusText: { fontSize: 12, fontWeight: '900', color: '#1E1E1E' },
-  dot: { width: 14, height: 14, borderRadius: 7, marginLeft: 8 },
-  version: { fontSize: 12, color: homeColors.textDim },
+  username: { fontWeight: '800', color: '#B4BCB6' },
+  underline: { borderRadius: 3, backgroundColor: 'rgba(30,70,52,0.55)', borderTopWidth: 1, borderColor: 'rgba(150,195,175,0.4)' },
+  handle: { color: '#8F9B93' },
+  addBtn: { backgroundColor: 'rgba(20,45,32,0.3)', borderWidth: 1, borderRightWidth: 0, borderColor: 'rgba(160,200,180,0.45)', justifyContent: 'center' },
+  statusPill: { backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#111', justifyContent: 'center', paddingLeft: 10, boxShadow: '0px 3px 5px rgba(0,0,0,0.35)' },
+  statusText: { fontWeight: '800', color: '#111' },
+  version: { textAlign: 'right', color: '#8F9B93' },
 });

@@ -8,20 +8,19 @@ import { homeColors } from '@/theme/tokens';
 /**
  * พิกัดทั้งหมดวัดจากภาพดีไซน์ของแผง 4 ช่อง (หน่วยพิกเซลของภาพ):
  * แผงกว้าง 812 × สูง 640, ช่องละ 352 × 220 — ย่อ/ขยายด้วย scale เดียวกันทั้งแผง
- * จอแคบ (< 550) เรียงช่องเป็นแนวตั้ง 1 คอลัมน์ โดยหน้าตาแต่ละช่องเหมือนเดิมทุกอย่าง
+ * ทุกขนาดจอใช้กริด 2×2 เดียวกัน (ตามดีไซน์) แค่ย่อ/ขยายตามความกว้างแผง
  */
 const DESIGN_WIDTH = 812;
 const DESIGN_HEIGHT = 640;
 const TILE_W = 352;
 const TILE_H = 220;
-const COMPACT_BREAKPOINT = 550;
 
 const tileIcons = {
-  // ไอคอนตัดจากภาพดีไซน์ (พื้นหลังโปร่งใส) — TODO(figma): แทนด้วยไฟล์ต้นฉบับความละเอียดสูง
-  medication: require('../../../assets/images/home/ico_medi.png'),
-  health: require('../../../assets/images/home/ico_health.png'),
-  chat: require('../../../assets/images/home/ico_chat.png'),
-  family: require('../../../assets/images/home/ico_family.png'),
+  // ไอคอนวาดเป็นเวกเตอร์แล้วเรนเดอร์เป็น PNG 400×400 พื้นหลังโปร่งใส
+  medication: require('../../../assets/images/home/ic_medi.png'),
+  health: require('../../../assets/images/home/ic_health.png'),
+  chat: require('../../../assets/images/home/ic_chat.png'),
+  family: require('../../../assets/images/home/ic_family.png'),
 };
 
 const C = {
@@ -45,7 +44,6 @@ function Tile({
   x,
   y,
   scale,
-  compact,
   borderInset,
   onPress,
   badge,
@@ -56,12 +54,11 @@ function Tile({
   iconBox: Box;
   titleLeft: number;
   titleCenterY: number;
-  /** ตำแหน่งช่องในแผง (จอกว้าง) หน่วยพิกเซลของภาพดีไซน์ */
+  /** ตำแหน่งช่องในแผง หน่วยพิกเซลของภาพดีไซน์ */
   x: number;
   y: number;
   scale: number;
-  compact: boolean;
-  /** ความหนาขอบแผงที่ต้องหักออกจากพิกัด (จอกว้าง) */
+  /** ความหนาขอบแผงที่ต้องหักออกจากพิกัด */
   borderInset: number;
   onPress: () => void;
   /** จุดแจ้งเตือนสีแดงมุมขวาบนของช่อง (0/undefined = ไม่แสดง) */
@@ -69,9 +66,7 @@ function Tile({
   children: React.ReactNode;
 }) {
   const u = (n: number) => n * scale;
-  const place = compact
-    ? ({ position: 'relative', alignSelf: 'center' } as const)
-    : ({ position: 'absolute', left: u(x) - borderInset, top: u(y) - borderInset } as const);
+  const place = { position: 'absolute', left: u(x) - borderInset, top: u(y) - borderInset } as const;
   const [il, it, iw, ih] = iconBox;
   return (
     <Pressable
@@ -199,6 +194,7 @@ export function FeatureGrid({
   onFamily,
   familyIncoming = 0,
   familyConnected = null,
+  width,
 }: {
   steps: number;
   spo2: number;
@@ -217,13 +213,13 @@ export function FeatureGrid({
   familyIncoming?: number;
   /** จำนวนคนที่เชื่อมต่อแล้ว (null = ยังโหลดไม่เสร็จ/โหลดไม่ได้) */
   familyConnected?: number | null;
+  /** ความกว้างแผงที่ต้องการ (ไม่ระบุ = กว้างจอ − 56, สูงสุด 812) */
+  width?: number;
 }) {
   const { width: viewportWidth } = useWindowDimensions();
-  const compact = viewportWidth < COMPACT_BREAKPOINT;
-  const panelWidth = Math.min(Math.max(viewportWidth - 44, 0), DESIGN_WIDTH);
+  const panelWidth = Math.min(Math.max(width ?? viewportWidth - 56, 0), DESIGN_WIDTH);
   const panelScale = panelWidth / DESIGN_WIDTH;
-  // จอแคบ: ช่องกว้างเต็มแผง (หักขอบ/ช่องไฟ 35) แต่ไม่เล็กกว่า 0.6 เท่า
-  const scale = compact ? Math.min(Math.max((panelWidth - 35) / 354.4, 0.6), 1) : panelScale;
+  const scale = panelScale;
   const u = (n: number) => n * scale;
   // พิกัดลูกในช่องวัดจากขอบนอกช่อง แต่ลูกอยู่ในขอบ (border) จึงต้องหักขอบ 2 หน่วย
   const at = (b: Box) => ({ left: u(b[0] - 2), top: u(b[1] - 2), width: u(b[2]), height: u(b[3]) });
@@ -246,13 +242,12 @@ export function FeatureGrid({
       <Tile
         title="MediRemind"
         icon={tileIcons.medication}
-        iconBox={[45.7, 8.7, 49, 48]}
+        iconBox={[47, 9.5, 46, 46]}
         titleLeft={101.7}
         titleCenterY={34.5}
         x={36}
         y={66}
         scale={scale}
-        compact={compact}
         borderInset={borderInset}
         onPress={onMedi}
       >
@@ -315,13 +310,12 @@ export function FeatureGrid({
       <Tile
         title="Health status"
         icon={tileIcons.health}
-        iconBox={[51.7, 10.7, 46, 45]}
+        iconBox={[52, 9.5, 44, 44]}
         titleLeft={103.4}
         titleCenterY={37}
         x={416}
         y={66}
         scale={scale}
-        compact={compact}
         borderInset={borderInset}
         onPress={onHealth}
       >
@@ -353,13 +347,12 @@ export function FeatureGrid({
       <Tile
         title="Chat for family"
         icon={tileIcons.chat}
-        iconBox={[38.3, 6, 53, 52]}
+        iconBox={[38.3, 6, 53, 53]}
         titleLeft={97.3}
         titleCenterY={30}
         x={44}
         y={365}
         scale={scale}
-        compact={compact}
         borderInset={borderInset}
         onPress={onChat}
       >
@@ -377,13 +370,12 @@ export function FeatureGrid({
       <Tile
         title="Family Link"
         icon={tileIcons.family}
-        iconBox={[59.7, 7, 41, 49]}
+        iconBox={[56, 6.5, 49, 49]}
         titleLeft={110.7}
         titleCenterY={30}
         x={415.3}
         y={365}
         scale={scale}
-        compact={compact}
         borderInset={borderInset}
         onPress={onFamily}
         badge={familyIncoming}
@@ -407,27 +399,6 @@ export function FeatureGrid({
       </Tile>
     </>
   );
-
-  if (compact) {
-    return (
-      <GlassPanel
-        radius={30}
-        tint={PANEL_TINT}
-        border={PANEL_BORDER}
-        style={{
-          width: panelWidth,
-          alignSelf: 'center',
-          borderWidth: 1.5,
-          paddingHorizontal: 16,
-          paddingTop: 20,
-          paddingBottom: 24,
-          rowGap: Math.max(16, 18 * scale),
-        }}
-      >
-        {tiles}
-      </GlassPanel>
-    );
-  }
 
   return (
     <GlassPanel
