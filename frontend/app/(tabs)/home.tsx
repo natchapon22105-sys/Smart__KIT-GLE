@@ -159,6 +159,7 @@ export default function Home() {
             onAddFamily={() => router.push('/(tabs)/family')}
             avatarUri={avatarUri}
             scale={k}
+            bleed={Math.max(0, (width - 424 * k) / 2)}
           />
 
           <View style={{ height: 12 * k }} />

@@ -22,6 +22,7 @@ export function ProfileHeader({
   onAddFamily,
   avatarUri,
   scale: k = 1,
+  bleed = 0,
 }: {
   username: string;
   active: boolean;
@@ -30,6 +31,8 @@ export function ProfileHeader({
   /** รูปโปรไฟล์ (data URI) — ไม่มีก็แสดงรูปคนเทา */
   avatarUri?: string | null;
   scale?: number;
+  /** ระยะที่แถบตกแต่งยื่นออกไปชนขอบจอซ้าย/ขวา (px) เมื่อจอกว้างกว่าคอลัมน์ */
+  bleed?: number;
 }) {
   // พิกัดวัดจากภาพดีไซน์ โดยจุดบนสุดของส่วนหัวอยู่ที่ y = 60
   const at = (x: number, y: number, w: number, h: number) => ({
@@ -41,10 +44,10 @@ export function ProfileHeader({
   });
   return (
     <View style={{ width: 424 * k, height: PROFILE_HEADER_HEIGHT * k }}>
-      <View pointerEvents="none" style={[at(0, 65, 100, 99), styles.band]} />
-      <View pointerEvents="none" style={[at(283, 68, 141, 9), styles.bar, { borderTopLeftRadius: 5 * k, borderBottomLeftRadius: 5 * k }]} />
-      <View pointerEvents="none" style={[at(367, 132, 57, 8), styles.bar, { borderTopLeftRadius: 4 * k, borderBottomLeftRadius: 4 * k }]} />
-      <View pointerEvents="none" style={[at(267, 197, 157, 5), styles.bar, { borderTopLeftRadius: 3 * k, borderBottomLeftRadius: 3 * k }]} />
+      <View pointerEvents="none" style={[at(0, 65, 100, 99), styles.band, { left: -bleed, width: 100 * k + bleed }]} />
+      <View pointerEvents="none" style={[at(283, 68, 141, 9), styles.bar, { width: 141 * k + bleed, borderTopLeftRadius: 5 * k, borderBottomLeftRadius: 5 * k }]} />
+      <View pointerEvents="none" style={[at(367, 132, 57, 8), styles.bar, { width: 57 * k + bleed, borderTopLeftRadius: 4 * k, borderBottomLeftRadius: 4 * k }]} />
+      <View pointerEvents="none" style={[at(267, 197, 157, 5), styles.bar, { width: 157 * k + bleed, borderTopLeftRadius: 3 * k, borderBottomLeftRadius: 3 * k }]} />
 
       <View style={[at(33, 66, 98, 98), styles.avatarRing, { borderRadius: 49 * k }]}>
         <View style={{ width: 74 * k, height: 74 * k, borderRadius: 37 * k, overflow: 'hidden' }}>
@@ -69,19 +72,19 @@ export function ProfileHeader({
         accessibilityRole="button"
         accessibilityLabel="เพิ่มสมาชิกครอบครัว"
         hitSlop={8}
-        style={[at(343, 83, 81, 46), styles.addBtn, { borderTopLeftRadius: 23 * k, borderBottomLeftRadius: 23 * k }]}
+        style={[at(343, 83, 81, 46), styles.addBtn, { width: 81 * k + bleed, borderTopLeftRadius: 23 * k, borderBottomLeftRadius: 23 * k }]}
       >
         <Image source={icons.addFamily} style={{ width: 38 * k, height: 38 * k, marginLeft: 14 * k }} resizeMode="contain" />
       </Pressable>
 
-      <View style={[at(18, 187, 152, 24), styles.statusPill, { borderRadius: 12 * k }]}>
-        <Text allowFontScaling={false} style={[styles.statusText, { fontSize: 14 * k }]} numberOfLines={1}>
+      <View style={[at(18, 187, 168, 24), styles.statusPill, { borderRadius: 12 * k }]}>
+        <Text allowFontScaling={false} style={[styles.statusText, { fontSize: 13 * k }]} numberOfLines={1}>
           Status: {active ? 'active' : 'inactive'}
         </Text>
         <View
           style={{
             position: 'absolute',
-            right: 12 * k,
+            right: 9 * k,
             width: 15 * k,
             height: 15 * k,
             borderRadius: 8 * k,
