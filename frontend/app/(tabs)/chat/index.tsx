@@ -50,6 +50,7 @@ export default function ChatList() {
           <Text style={styles.titleText}>Chat For Family</Text>
         </Pressable>
 
+        <View style={styles.panelWrap}>
         <GlassPanel radius={18} tint="rgba(255,255,255,0.16)" border="rgba(255,255,255,0.3)" style={styles.panel}>
           <Text style={styles.heading}>เลือกสมาชิกครอบครัว</Text>
           {people === null && !error ? <ActivityIndicator color="#fff" style={{ marginTop: 24 }} /> : null}
@@ -99,6 +100,7 @@ export default function ChatList() {
             </View>
           ))}
         </GlassPanel>
+        </View>
       </View>
     </View>
   );
@@ -106,11 +108,13 @@ export default function ChatList() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: '#2B4837' },
-  content: { flex: 1, width: '100%', maxWidth: 440, alignSelf: 'center', paddingHorizontal: 20 },
+  content: { flex: 1, width: '100%' },
+  panelWrap: { flex: 1, width: '100%', maxWidth: 440, alignSelf: 'center', paddingHorizontal: 20 },
   title: {
     alignSelf: 'flex-start',
     height: 58,
-    paddingHorizontal: 12,
+    paddingLeft: 20,
+    paddingRight: 24,
     borderTopRightRadius: 30,
     borderBottomRightRadius: 30,
     backgroundColor: mediColors.pill,
