@@ -1,8 +1,0 @@
-﻿KIT-GLE Local Health Check - Run 80/100
-Date: 2026-12-02
-Target: GET http://127.0.0.1:4000/healthz
-Result: PASS
-HTTP status: 200
-Duration ms: 14.55
-Scope: Read-only health endpoint; no user or application records accessed or modified.
-Limitation: This is not a data-security, authorization, database, or full application test.
