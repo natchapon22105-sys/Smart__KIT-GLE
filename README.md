@@ -8,4 +8,6 @@
 - `docs/HANDOFF.md` — **เริ่มอ่านที่นี่** สรุปสถานะ กติกา และงานที่เหลือ (สำหรับคน/AI ที่รับช่วงต่อ)
 
 ดูวิธีรันใน `docs/HANDOFF.md` หัวข้อ 7
-![KIT - GLE Logo](frontend/assets/images/logo.png)
+
+
+![รูปในโฟลเดอร์](frontend/assets/images/logo.png)
