@@ -108,7 +108,7 @@ export function MedicationForm({ mode, initial, saving, onSave, onDelete }: Prop
         <View style={styles.uploadRow}>
           {imageBox(styles.imgSmall)}
           <Pressable onPress={upload} style={styles.uploadBtn} accessibilityRole="button">
-            <Text style={styles.uploadText}>UPLOAD Medication</Text>
+            <Text style={styles.uploadText}>:Upload ภาพยา</Text>
           </Pressable>
         </View>
       )}

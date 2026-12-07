@@ -22,7 +22,7 @@ export const authColors = {
   fieldLine: '#BBD8C8',
   text: '#2B2B2B',
   heroOverlay: 'rgba(0,0,0,0.42)',
-  error: '#C0392B',
+  error: '#ff1900',
   info: '#2B6F57',
 } as const;
 
@@ -48,7 +48,7 @@ export const homeColors = {
   danger: '#FF1E1E',
   ok: '#1BF21B',
   steps: '#F2762E',
-  spo2: '#0A84FF',
+  spo2: '#0080ff',
   medi: '#14C46A',
   track: 'rgba(0,0,0,0.38)',
   navBg: 'rgba(165,165,165,0.62)',
@@ -78,10 +78,10 @@ export const healthColors = {
   panelBorder: 'rgba(255,255,255,0.2)',
   grid: 'rgba(255,255,255,0.5)',
   axisText: 'rgba(255,255,255,0.8)',
-  steps: { tag: '#E8651A', bar: '#B26A2F' },
+  steps: { tag: '#E8651A', bar: '#ff7300' },
   spo2: { tag: '#1FA3E6', line: '#1AA6F0' },
-  sleep: { tag: '#9B3F85', bar: '#6A0F80' },
-  heart: { tag: '#8E1212', line: '#7A0D0D' },
+  sleep: { tag: '#ff00c3', bar: '#6A0F80' },
+  heart: { tag: '#ff0000', line: '#ff0000' },
 } as const;
 
 /** สีหน้า Family Link (ค่าประมาณจากเฟรม Figma — TODO(figma): ซิงก์ค่าจริง) */

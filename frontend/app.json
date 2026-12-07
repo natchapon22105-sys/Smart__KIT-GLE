@@ -12,7 +12,8 @@
       "supportsTablet": false,
       "bundleIdentifier": "com.kitgle.app",
       "infoPlist": {
-        "NSBluetoothAlwaysUsageDescription": "KIT - GLE ใช้ Bluetooth เพื่อเชื่อมต่อกับนาฬิกาของคุณ"
+        "NSBluetoothAlwaysUsageDescription": "KIT - GLE ใช้ Bluetooth เพื่อเชื่อมต่อกับนาฬิกาของคุณ",
+        "ITSAppUsesNonExemptEncryption": false
       }
     },
     "android": {
