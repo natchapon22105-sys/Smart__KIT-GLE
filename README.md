@@ -9,8 +9,5 @@
 
 ดูวิธีรันใน `docs/HANDOFF.md` หัวข้อ 7
 
-![Demo](smarth%20wach/smart%20Wacth%20App/frontend/assets/images/logo.png)
 
-
-
-
+![รูปในโฟลเดอร์](frontend/assets/images/logo.png)
